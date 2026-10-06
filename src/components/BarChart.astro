@@ -1,0 +1,136 @@
+---
+/**
+ * Horizontal bar chart built as a semantic table, so the numbers are
+ * readable by screen readers and in print without a chart library.
+ */
+interface Bar {
+  label: string;
+  value: number;
+  display?: string;
+  emphasis?: boolean;
+  note?: string;
+}
+
+interface Props {
+  title: string;
+  data: Bar[];
+  unit?: string;
+  max?: number;
+  caption?: string;
+  valueHeader?: string;
+}
+
+const { title, data, unit = '', max, caption, valueHeader = 'Value' } = Astro.props;
+const top = max ?? Math.max(...data.map((d) => d.value));
+---
+
+<figure class="figure bar-chart">
+  <div class="table-wrap">
+    <table>
+      <caption>{title}</caption>
+      <thead class="visually-hidden">
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">{valueHeader}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          data.map((d) => (
+            <tr class:list={{ emphasis: d.emphasis }}>
+              <th scope="row">
+                {d.label}
+                {d.note && <span class="note">{d.note}</span>}
+              </th>
+              <td>
+                <span class="bar-row">
+                  <span class="track" aria-hidden="true">
+                    <span class="bar" style={`width:${(d.value / top) * 100}%`} />
+                  </span>
+                  <span class="val num">{d.display ?? `${d.value}${unit}`}</span>
+                </span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {caption && <figcaption set:html={caption} />}
+</figure>
+
+<style>
+  table {
+    table-layout: fixed;
+  }
+
+  tbody th {
+    width: 38%;
+    font-weight: 500;
+    color: var(--ink-2);
+    padding-right: var(--space-4);
+  }
+
+  @media (max-width: 36rem) {
+    tbody th {
+      width: 44%;
+    }
+  }
+
+  td {
+    padding-right: 0;
+  }
+
+  .note {
+    display: block;
+    font-weight: 400;
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .track {
+    flex: 1;
+    height: 0.85rem;
+  }
+
+  .bar {
+    display: block;
+    height: 100%;
+    background: var(--series-3);
+    min-width: 2px;
+  }
+
+  .emphasis .bar {
+    background: var(--series-1);
+  }
+
+  .emphasis th {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .val {
+    min-width: 4.5rem;
+    text-align: right;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  tr:last-child th,
+  tr:last-child td {
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  @media print {
+    .bar {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import { FRAMEWORK } from '../lib/framework';
+import { RISK_SCALE, SOURCE_KINDS, SOURCE_TIERS, STRATEGIES } from '../lib/taxonomy';
+
+const sections = [
+  { slug: 'scope', text: 'Purpose and scope' },
+  { slug: 'framework', text: 'The analytical framework' },
+  { slug: 'evidence', text: 'Evidence standards' },
+  { slug: 'risk', text: 'Risk assessment' },
+  { slug: 'valuation', text: 'Valuation approach' },
+  { slug: 'taxonomy', text: 'Strategy classification' },
+  { slug: 'citation', text: 'Citation style' },
+  { slug: 'limitations', text: 'Limitations' },
+];
+
+const tiers = ([1, 2, 3] as const).map((t) => ({
+  tier: t,
+  ...SOURCE_TIERS[t],
+  kinds: Object.entries(SOURCE_KINDS)
+    .filter(([, v]) => v === t)
+    .map(([k]) => k),
+}));
+
+const likelihood = {
+  1: 'Unlikely to occur within five years.',
+  2: 'Plausible within five years; has occurred in comparable situations.',
+  3: 'More likely than not, or already occurring.',
+};
+const impact = {
+  1: 'Minor effect on the investor’s returns or strategy.',
+  2: 'Material, but recoverable without changing the investment thesis.',
+  3: 'Would undermine the central investment thesis.',
+};
+---
+
+<BaseLayout
+  title="Methodology"
+  description="How each investment is selected, researched, evidenced and assessed."
+>
+  <header class="page-head wrap">
+    <p class="eyebrow">About the research</p>
+    <h1>Methodology</h1>
+    <p class="lede">
+      How transactions are selected, which evidence is relied on, how risks and valuations are assessed, and where the
+      limits of the analysis lie.
+    </p>
+  </header>
+
+  <div class="wrap layout">
+    <aside class="toc-col">
+      <div class="sticky"><TableOfContents items={sections} /></div>
+    </aside>
+
+    <div class="prose content">
+      <h2 id="scope">Purpose and scope</h2>
+      <p>
+        The project studies how large institutional investors allocate capital. Its purpose is to understand individual
+        decisions in depth, not to predict share prices or recommend investments. A transaction is selected when it
+        meets most of the following criteria:
+      </p>
+      <ul>
+        <li>The investor is a major institution: an asset manager, private-equity firm, insurer or conglomerate.</li>
+        <li>The transaction was announced within roughly the last three years, so that its outcome is still unfolding.</li>
+        <li>It is large (typically above US$1 billion) or strategically significant for the investor.</li>
+        <li>Enough has been disclosed publicly to support an evidence-based analysis.</li>
+        <li>It adds a strategy, investor type or sector not already covered by the research programme.</li>
+      </ul>
+
+      <h2 id="framework">The analytical framework</h2>
+      <p>
+        Every case study answers the same twelve questions in the same order. Points one to four are summarised in a
+        fact sheet at the top of each study; the rest correspond to numbered sections.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">No.</th>
+              <th scope="col">Question</th>
+              <th scope="col">What it covers</th>
+              <th scope="col">Location</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              FRAMEWORK.flatMap((g) =>
+                g.items.map((item) => (
+                  <tr>
+                    <td class="num">{item.n}</td>
+                    <th scope="row">{item.title}</th>
+                    <td>{item.text}</td>
+                    <td class="nowrap">{item.where}</td>
+                  </tr>
+                )),
+              )
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Section 8, the independent analysis, follows a fixed internal structure. It assesses the investment thesis,
+        applies a simple valuation lens, compares the claims made at announcement with evidence since, presents the
+        strongest counter-argument, lists what would change the conclusion, and ends with a stated confidence level.
+      </p>
+
+      <h2 id="evidence">Evidence standards</h2>
+      <p>Sources are graded into three tiers, and each tier has a defined role.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Tier</th>
+              <th scope="col">Role</th>
+              <th scope="col">Source types</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tiers.map((t) => (
+                <tr>
+                  <th scope="row" class="nowrap">{t.label}</th>
+                  <td>{t.description}</td>
+                  <td>{t.kinds.join('; ')}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>Four rules apply throughout:</p>
+      <ol>
+        <li>Transaction terms are taken from Tier 1 sources wherever they exist.</li>
+        <li>A Tier 3 source is never the sole support for a factual claim; it is cited only to represent a viewpoint.</li>
+        <li>Where sources disagree, both figures are reported and the discrepancy is noted.</li>
+        <li>Each study must cite at least three Tier 1 sources. This is checked automatically when the site is built.</li>
+      </ol>
+      <h3>Separating fact from interpretation</h3>
+      <p>
+        Cited statements in the main text are treated as reported fact. Two other kinds of content are visually
+        distinguished so that a reader can always tell who is making a claim:
+      </p>
+      <ul>
+        <li><strong>Company statements</strong> are the parties’ own descriptions of their aims. They show intent, not outcome.</li>
+        <li><strong>Analyst interpretation</strong> is the author’s reasoning or judgement, set apart in shaded panels.</li>
+      </ul>
+      <p>Section 8 is interpretation throughout and is marked as such.</p>
+
+      <h2 id="risk">Risk assessment</h2>
+      <p>
+        Risks are assessed from the investor’s perspective over approximately five years. Each is rated on two
+        three-point scales, and the combination is plotted on a likelihood–impact grid.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Rating</th>
+              <th scope="col">Likelihood</th>
+              <th scope="col">Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ([1, 2, 3] as const).map((n) => (
+                <tr>
+                  <th scope="row">{RISK_SCALE[n]}</th>
+                  <td>{likelihood[n]}</td>
+                  <td>{impact[n]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The ratings are qualitative judgements rather than probabilities. Their value lies in making the reasoning
+        explicit and comparable between studies, not in precision.
+      </p>
+
+      <h2 id="valuation">Valuation approach</h2>
+      <p>
+        Valuation is assessed with simple, transparent ratios computed from disclosed figures, such as price to
+        earnings, price to fee-related earnings, or enterprise value to operating profit. Where a conclusion depends on
+        future growth, an illustrative sensitivity table shows how the result changes under different assumptions.
+        Every calculation states its inputs, so that it can be reproduced from the cited sources.
+      </p>
+      <p>
+        The studies do not build discounted cash-flow models. Public information rarely supports forecasts precise
+        enough to make such models meaningful. A simple calculation with honest caveats is preferred to an elaborate
+        model built on guesses.
+      </p>
+
+      <h2 id="taxonomy">Strategy classification</h2>
+      <p>
+        Each transaction is assigned one primary strategy and, where relevant, secondary strategies from the fixed list
+        below. A fixed list keeps classification consistent across studies.
+      </p>
+      <dl class="taxonomy">
+        {
+          Object.entries(STRATEGIES).map(([name, text]) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <h2 id="citation">Citation style</h2>
+      <p>
+        Sources are cited in MLA style (8th edition). In-text citations appear in parentheses and link to the full entry
+        in the Works Cited list at the end of each study. Each entry also records its evidence tier and a short note on
+        what the source is used to establish. Following MLA practice, the Works Cited list includes only sources that
+        are cited in the text. This is also checked automatically when the site is built.
+      </p>
+
+      <h2 id="limitations">Limitations</h2>
+      <ul>
+        <li>
+          <strong>Public information only.</strong> The analysis relies on disclosed information. Deal models, board
+          materials and private-company accounts are not available.
+        </li>
+        <li>
+          <strong>Hindsight.</strong> Recent transactions are judged on incomplete outcomes; conclusions are provisional
+          and dated.
+        </li>
+        <li>
+          <strong>Selection.</strong> Large, well-reported transactions are over-represented because they are better
+          documented. They may not be typical of each investor’s activity.
+        </li>
+        <li>
+          <strong>Single author.</strong> The studies have not been peer-reviewed. Corrections are welcome and are
+          recorded with a revision date.
+        </li>
+      </ul>
+      <p class="disclaimer">
+        This is an educational research project. Nothing on this site is investment advice or a recommendation to buy or
+        sell any security.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout > * {
+    min-width: 0;
+  }
+
+  .layout {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+  }
+
+  @media (min-width: 64rem) {
+    .layout {
+      grid-template-columns: 14rem minmax(0, 44rem);
+      gap: var(--space-8);
+    }
+  }
+
+  .toc-col {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .toc-col {
+      display: block;
+    }
+    .sticky {
+      position: sticky;
+      top: var(--space-5);
+    }
+  }
+
+  .content :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .content table {
+    margin-block: var(--space-5);
+  }
+
+  .content tbody th {
+    font-weight: 600;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .taxonomy {
+    margin: var(--space-5) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+
+  .taxonomy div {
+    display: grid;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (min-width: 40rem) {
+    .taxonomy div {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+
+  .taxonomy dt {
+    font-weight: 600;
+  }
+
+  .taxonomy dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .disclaimer {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    border-top: 1px solid var(--rule);
+    padding-top: var(--space-4);
+  }
+</style>

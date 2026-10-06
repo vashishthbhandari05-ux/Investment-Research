@@ -1,0 +1,126 @@
+---
+/** Single 100% stacked bar showing how a total divides into parts. */
+interface Part {
+  label: string;
+  value: number;
+  display: string;
+  detail?: string;
+}
+
+interface Props {
+  title: string;
+  parts: Part[];
+  total: string;
+  caption?: string;
+}
+
+const { title, parts, total, caption } = Astro.props;
+const sum = parts.reduce((a, p) => a + p.value, 0);
+const tones = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-neutral)'];
+---
+
+<figure class="figure stacked">
+  <p class="figure-title">{title}</p>
+  <div class="bar" aria-hidden="true">
+    {
+      parts.map((p, i) => (
+        <span class="seg" style={`flex:${p.value} 1 0;background:${tones[i % tones.length]}`}>
+          <span class="seg-label num">{Math.round((p.value / sum) * 100)}%</span>
+        </span>
+      ))
+    }
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">{title}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Component</th>
+          <th scope="col" class="r">Approx. value</th>
+          <th scope="col" class="r">Share</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          parts.map((p, i) => (
+            <tr>
+              <th scope="row">
+                <span class="swatch" style={`background:${tones[i % tones.length]}`} aria-hidden="true" />
+                {p.label}
+                {p.detail && <span class="detail">{p.detail}</span>}
+              </th>
+              <td class="r num">{p.display}</td>
+              <td class="r num">{Math.round((p.value / sum) * 100)}%</td>
+            </tr>
+          ))
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total</th>
+          <td class="r num">{total}</td>
+          <td class="r num">100%</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {caption && <figcaption set:html={caption} />}
+</figure>
+
+<style>
+  .bar {
+    display: flex;
+    height: 2.4rem;
+    gap: 2px;
+    margin-bottom: var(--space-4);
+  }
+
+  .seg {
+    display: flex;
+    align-items: center;
+    padding-left: var(--space-2);
+    min-width: 2.5rem;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .seg-label {
+    font-size: var(--step--2);
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .seg:nth-child(3) .seg-label,
+  .seg:nth-child(4) .seg-label {
+    color: var(--ink);
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: var(--space-2);
+    vertical-align: -0.05em;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .detail {
+    display: block;
+    font-weight: 400;
+    color: var(--ink-3);
+    font-size: var(--step--2);
+    margin-left: calc(0.7rem + var(--space-2));
+  }
+
+  tfoot th,
+  tfoot td {
+    font-weight: 600;
+    border-bottom: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+</style>

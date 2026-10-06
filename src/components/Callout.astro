@@ -1,0 +1,75 @@
+---
+/**
+ * Evidence labelling. Distinguishes the analyst's own interpretation and the
+ * parties' own claims from cited fact.
+ *  - interpretation: the author's reasoning or judgement
+ *  - statement: what the investor or target says about itself
+ *  - note: a methodological caveat
+ */
+interface Props {
+  type?: 'interpretation' | 'statement' | 'note';
+  title?: string;
+}
+
+const { type = 'interpretation', title } = Astro.props;
+const labels = {
+  interpretation: 'Analyst interpretation',
+  statement: 'Company statement',
+  note: 'Note on evidence',
+};
+---
+
+<aside class:list={['callout', type]} aria-label={labels[type]}>
+  <p class="label eyebrow">{labels[type]}{title && <span class="title"> — {title}</span>}</p>
+  <div class="body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    margin-block: var(--space-6);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border-left: 3px solid var(--accent);
+    background: var(--paper-2);
+  }
+
+  .statement {
+    border-left-color: var(--ink-3);
+    background: transparent;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .note {
+    border-left-color: var(--series-neutral);
+    background: transparent;
+  }
+
+  .label {
+    color: var(--accent);
+    margin-bottom: var(--space-2);
+  }
+
+  .statement .label,
+  .note .label {
+    color: var(--ink-3);
+  }
+
+  .title {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  .body {
+    font-size: 0.97em;
+  }
+
+  .body > :global(* + *) {
+    margin-top: 0.8em;
+  }
+
+  .statement .body {
+    font-style: italic;
+    color: var(--ink-2);
+  }
+</style>

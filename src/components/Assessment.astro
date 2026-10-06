@@ -1,0 +1,32 @@
+---
+/** Inline verdict marker used in thesis-versus-evidence tables. */
+interface Props {
+  value: 'Supports' | 'Partly supports' | 'Too early' | 'Contradicts';
+}
+
+const { value } = Astro.props;
+const glyph = { Supports: '●', 'Partly supports': '◐', 'Too early': '○', Contradicts: '✕' }[value];
+const tone = { Supports: 'pos', 'Partly supports': 'mixed', 'Too early': 'open', Contradicts: 'neg' }[value];
+---
+
+<span class:list={['assessment', tone]}><span aria-hidden="true">{glyph}</span> {value}</span>
+
+<style>
+  .assessment {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pos {
+    color: var(--accent);
+  }
+  .mixed {
+    color: var(--series-2);
+  }
+  .open {
+    color: var(--ink-3);
+  }
+  .neg {
+    color: #7a2e2e;
+  }
+</style>

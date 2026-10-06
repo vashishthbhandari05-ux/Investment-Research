@@ -1,0 +1,66 @@
+/* Design tokens. One accent colour, neutral paper and ink, hairline rules. */
+:root {
+  /* Colour */
+  --paper: #fbfaf7;
+  --paper-2: #f3f1ec;
+  --paper-3: #e9e6df;
+  --ink: #16181d;
+  --ink-2: #3a3f4b;
+  --ink-3: #5f6472;
+  --rule: #d9d5cc;
+  --rule-strong: #1f2430;
+  --accent: #1f3a5f;
+  --accent-ink: #172d4a;
+  --accent-soft: #e6ebf2;
+
+  /* Chart series: one hue at decreasing weight, plus neutral. */
+  --series-1: #1f3a5f;
+  --series-2: #5b7699;
+  --series-3: #a9b9cf;
+  --series-neutral: #b8b3a8;
+
+  /* Type */
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --step--2: 0.75rem;
+  --step--1: 0.84rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5rem;
+  --step-3: 1.9rem;
+  --step-4: 2.45rem;
+  --step-5: 3.1rem;
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading: 1.62;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6rem;
+
+  /* Layout */
+  --measure: 40rem;
+  --wide: 72rem;
+  --gutter: 1rem;
+  --radius: 2px;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --step-0: 1.1875rem;
+    --step-3: 2.1rem;
+    --step-4: 2.85rem;
+    --step-5: 3.6rem;
+    --gutter: 2rem;
+  }
+}
