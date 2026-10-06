@@ -1,0 +1,110 @@
+---
+/** MLA Works Cited list with source tier and an annotation for each entry. */
+import { sourceAnchor } from '../lib/citations';
+import { sortSources, tierOf, worksCitedHtml, type Source } from '../lib/mla';
+import { SOURCE_TIERS } from '../lib/taxonomy';
+
+interface Props {
+  sources: Source[];
+  annotated?: boolean;
+  headingId?: string;
+  heading?: string;
+  headingLevel?: 2 | 3;
+}
+
+const { sources, annotated = true, headingId = 'works-cited', heading = 'Works Cited', headingLevel = 2 } = Astro.props;
+const sorted = sortSources(sources);
+const counts = [1, 2, 3].map((t) => sources.filter((s) => tierOf(s) === t).length);
+const H: 'h2' | 'h3' = headingLevel === 3 ? 'h3' : 'h2';
+---
+
+<section class="works-cited" aria-labelledby={headingId}>
+  <H id={headingId}>{heading}</H>
+  <p class="summary sans">
+    {
+      `${sources.length} sources: ${counts[0]} primary (Tier 1), ${counts[1]} reputable secondary (Tier 2), ${counts[2]} commentary (Tier 3).`
+    }
+    {annotated && ' Each entry notes what the source is used to establish.'}
+  </p>
+  <ol>
+    {
+      sorted.map((s) => (
+        <li id={sourceAnchor(s.id)}>
+          <p class="entry" set:html={worksCitedHtml(s)} />
+          {annotated && (
+            <p class="meta sans">
+              <span class="tier" title={SOURCE_TIERS[tierOf(s)].description}>
+                Tier {tierOf(s)}
+              </span>
+              <span class="kind">{s.kind}</span>
+              <span class="note">{s.note}</span>
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .summary {
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    margin-top: var(--space-3);
+  }
+
+  ol {
+    list-style: none;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+  }
+
+  li {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  li:target {
+    background: var(--accent-soft);
+    outline: 6px solid var(--accent-soft);
+  }
+
+  /* MLA hanging indent */
+  .entry {
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+    font-size: var(--step--1);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .entry :global(a) {
+    color: var(--ink-2);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-2);
+    padding-left: 2.2em;
+    font-size: var(--step--2);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+
+  .tier {
+    font-weight: 600;
+    color: var(--accent);
+    cursor: help;
+  }
+
+  .kind {
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .note {
+    flex-basis: 100%;
+  }
+</style>

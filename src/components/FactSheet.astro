@@ -1,0 +1,150 @@
+---
+/** Transaction fact sheet: covers investor, target, date, type and size. */
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, isoDate } from '../lib/format';
+
+interface Props {
+  study: CollectionEntry<'caseStudies'>['data'];
+  investor: CollectionEntry<'investors'>['data'];
+}
+
+const { study, investor } = Astro.props;
+const { deal, target, strategy } = study;
+---
+
+<section class="fact-sheet" aria-labelledby="fact-sheet-title">
+  <h2 id="fact-sheet-title" class="eyebrow">Transaction fact sheet</h2>
+  <dl>
+    <div>
+      <dt>Investor</dt>
+      <dd>{investor.legalName}</dd>
+    </div>
+    <div>
+      <dt>Target</dt>
+      <dd>{target.name}</dd>
+    </div>
+    <div>
+      <dt>Transaction type</dt>
+      <dd>{deal.type}</dd>
+    </div>
+    <div>
+      <dt>Stake acquired</dt>
+      <dd>{deal.stake}</dd>
+    </div>
+    <div>
+      <dt>Announced</dt>
+      <dd><time datetime={isoDate(deal.announced)}>{formatDate(deal.announced)}</time></dd>
+    </div>
+    <div>
+      <dt>{deal.status === 'Completed' ? 'Completed' : 'Status'}</dt>
+      <dd>
+        {
+          deal.completed ? (
+            <time datetime={isoDate(deal.completed)}>{formatDate(deal.completed)}</time>
+          ) : (
+            deal.status
+          )
+        }
+      </dd>
+    </div>
+    <div class="wide">
+      <dt>Size</dt>
+      <dd>
+        <span class="value num">{deal.valueLabel}</span>
+        <span class="basis">{deal.valueBasis}</span>
+      </dd>
+    </div>
+    <div class="wide">
+      <dt>Consideration</dt>
+      <dd>{deal.consideration}</dd>
+    </div>
+    <div>
+      <dt>Strategy</dt>
+      <dd>
+        {strategy.primary}
+        {strategy.secondary.length > 0 && <span class="basis">Also: {strategy.secondary.join('; ')}</span>}
+      </dd>
+    </div>
+    <div>
+      <dt>Sector · Region</dt>
+      <dd>{study.sector} · {study.region}</dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .fact-sheet {
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    padding-block: var(--space-4) var(--space-2);
+    font-family: var(--font-sans);
+  }
+
+  h2 {
+    margin-bottom: var(--space-3);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+
+  @media (min-width: 36rem) {
+    dl {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-6);
+    }
+    .wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  dl > div:first-child,
+  dl > div:nth-child(2) {
+    border-top: 0;
+  }
+
+  @media (max-width: 35.99rem) {
+    dl > div:nth-child(2) {
+      border-top: 1px solid var(--rule);
+    }
+  }
+
+  dt {
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding-top: 0.2em;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .value {
+    font-weight: 600;
+    font-size: var(--step-0);
+    margin-right: var(--space-2);
+  }
+
+  .basis {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--step--2);
+    line-height: 1.5;
+  }
+</style>

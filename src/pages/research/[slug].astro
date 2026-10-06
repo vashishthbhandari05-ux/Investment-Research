@@ -1,0 +1,376 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Assessment from '../../components/Assessment.astro';
+import BarChart from '../../components/BarChart.astro';
+import Callout from '../../components/Callout.astro';
+import Cite from '../../components/Cite.astro';
+import CiteThisPage from '../../components/CiteThisPage.astro';
+import FactSheet from '../../components/FactSheet.astro';
+import KeyFigures from '../../components/KeyFigures.astro';
+import RiskMatrix from '../../components/RiskMatrix.astro';
+import StackedBar from '../../components/StackedBar.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import Timeline from '../../components/Timeline.astro';
+import WorksCited from '../../components/WorksCited.astro';
+import { citationHtml } from '../../lib/citations';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { getStudies, type StudyWithInvestor } from '../../lib/studies';
+import { url } from '../../lib/url';
+import { AUTHOR } from '../../site.config';
+
+export async function getStaticPaths() {
+  const studies = await getStudies();
+  return studies.map((study, i) => ({
+    params: { slug: study.id },
+    props: { study, newer: studies[i - 1], older: studies[i + 1] },
+  }));
+}
+
+interface Props {
+  study: StudyWithInvestor;
+  newer?: StudyWithInvestor;
+  older?: StudyWithInvestor;
+}
+
+const { study, newer, older } = Astro.props;
+const data = study.data;
+const investor = study.investor;
+
+// Register page-level data used by <Cite> and <RiskMatrix> inside the MDX body.
+Astro.locals.sources = data.sources;
+Astro.locals.risks = data.risks;
+
+const { Content, headings } = await render(study);
+const sections = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const toc = [...sections, { slug: 'works-cited', text: 'Works Cited' }];
+const minutes = readingTime(study.body ?? '');
+const lastRevised = data.updated ?? data.published;
+---
+
+<BaseLayout title={data.title} description={data.subtitle} type="article">
+  <article class="case">
+    <header class="wrap case-head">
+      <nav class="crumbs sans" aria-label="Breadcrumb">
+        <a href={url('/research/')}>Research</a>
+        <span aria-hidden="true">/</span>
+        <span>{investor.name}</span>
+      </nav>
+      <p class="eyebrow kicker">Case study · {data.strategy.primary}</p>
+      <h1>{data.title}</h1>
+      <p class="lede">{data.subtitle}</p>
+      <p class="meta sans">
+        <span>By {AUTHOR.name}</span>
+        <span>Published <time datetime={isoDate(data.published)}>{formatDate(data.published)}</time></span>
+        {
+          data.updated && (
+            <span>
+              Revised <time datetime={isoDate(data.updated)}>{formatDate(data.updated)}</time>
+            </span>
+          )
+        }
+        <span>{minutes} min read</span>
+        <span>{data.sources.length} sources</span>
+      </p>
+    </header>
+
+    <div class="wrap case-grid">
+      <aside class="toc-col">
+        <div class="sticky">
+          <TableOfContents items={toc} />
+          <button type="button" class="print-btn sans no-print" onclick="window.print()">Print or save as PDF</button>
+        </div>
+      </aside>
+
+      <div class="main">
+        <section class="abstract" aria-labelledby="abstract">
+          <h2 id="abstract" class="eyebrow">Abstract</h2>
+          <p>{data.abstract}</p>
+        </section>
+
+        <KeyFigures figures={data.keyFigures} sources={data.sources} />
+
+        <FactSheet study={data} investor={investor} />
+
+        <section class="investor sans" aria-labelledby="about-investor">
+          <h2 id="about-investor" class="eyebrow">About the investor</h2>
+          <p>
+            <strong>{investor.legalName}</strong> — {investor.type}, founded {investor.founded}, headquartered in {
+              investor.headquarters
+            }{investor.ticker && ` (${investor.ticker})`}. Assets under management: <strong>{investor.aum.value}</strong> ({
+              investor.aum.asOf
+            }){' '}
+            <Fragment set:html={citationHtml(data.sources, [investor.aum.sourceId])} />. {investor.summary}
+          </p>
+        </section>
+
+        <div class="prose body">
+          <Content components={{ Cite, Callout, RiskMatrix, BarChart, StackedBar, Timeline, Assessment }} />
+        </div>
+
+        <WorksCited sources={data.sources} />
+
+        <p class="confidence sans">
+          <span class="eyebrow">Overall confidence in this assessment</span>
+          <strong>{data.confidence}</strong>
+          <span class="muted">Last revised {formatDate(lastRevised)}. Figures reflect sources available at that date.</span>
+        </p>
+
+        <CiteThisPage title={data.title} date={lastRevised} />
+
+        {
+          (newer || older) && (
+            <nav class="prev-next sans" aria-label="More case studies">
+              {older && (
+                <a href={url(`/research/${older.id}/`)}>
+                  <span class="eyebrow">Earlier transaction</span>
+                  {older.data.title}
+                </a>
+              )}
+              {newer && (
+                <a href={url(`/research/${newer.id}/`)} class="next">
+                  <span class="eyebrow">Later transaction</span>
+                  {newer.data.title}
+                </a>
+              )}
+            </nav>
+          )
+        }
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case-head {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .crumbs {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+    color: var(--ink-3);
+  }
+
+  .crumbs a {
+    color: var(--ink-3);
+  }
+
+  .kicker {
+    margin-top: var(--space-6);
+    color: var(--accent);
+  }
+
+  h1 {
+    font-size: var(--step-5);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    max-width: 20ch;
+    margin-top: var(--space-3);
+  }
+
+  .lede {
+    margin-top: var(--space-5);
+    max-width: 40rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+    font-size: var(--step--1);
+    color: var(--ink-3);
+  }
+
+  .case-grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 64rem) {
+    .case-grid {
+      grid-template-columns: 14rem minmax(0, var(--measure));
+      gap: var(--space-8);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .case-grid {
+      grid-template-columns: 15rem minmax(0, 44rem);
+    }
+  }
+
+  .toc-col {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .toc-col {
+      display: block;
+    }
+    .sticky {
+      position: sticky;
+      top: var(--space-5);
+      max-height: calc(100vh - 2 * var(--space-5));
+      overflow-y: auto;
+      padding-bottom: var(--space-4);
+    }
+  }
+
+  .print-btn {
+    margin-top: var(--space-5);
+    font-size: var(--step--2);
+    font-weight: 500;
+    color: var(--ink-2);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+  }
+
+  .print-btn:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+
+  .main {
+    counter-reset: section;
+    min-width: 0;
+  }
+
+  .main > :global(* + *) {
+    margin-top: var(--space-7);
+  }
+
+  .abstract {
+    border-left: 3px solid var(--accent);
+    padding-left: var(--space-5);
+  }
+
+  .abstract p {
+    margin-top: var(--space-2);
+    font-size: var(--step-0);
+    line-height: 1.6;
+  }
+
+  .investor {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .investor p {
+    margin-top: var(--space-2);
+  }
+
+  .investor strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Numbered section headings (also applied to Works Cited). */
+  .main :global(.prose h2),
+  .main :global(.works-cited h2) {
+    counter-increment: section;
+  }
+
+  .main :global(.prose h2::before),
+  .main :global(.works-cited h2::before) {
+    content: counter(section, decimal-leading-zero);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: var(--space-2);
+  }
+
+  .main :global(.works-cited h2) {
+    font-size: var(--step-3);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .body :global(.cite) {
+    font-family: var(--font-sans);
+    font-size: 0.78em;
+    color: var(--ink-3);
+    white-space: normal;
+  }
+
+  .body :global(.cite a) {
+    color: var(--ink-3);
+    text-decoration-color: var(--rule);
+  }
+
+  .body :global(.cite a:hover) {
+    color: var(--accent);
+  }
+
+  .body :global(table) {
+    margin-block: var(--space-5);
+  }
+
+  .confidence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--step--1);
+  }
+
+  .confidence strong {
+    font-size: var(--step-0);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .confidence .muted {
+    flex-basis: 100%;
+  }
+
+  .prev-next {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+
+  @media (min-width: 40rem) {
+    .prev-next {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .prev-next a {
+    display: block;
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .prev-next .next {
+    text-align: right;
+    grid-column: -2;
+  }
+
+  .prev-next a:hover {
+    border-color: var(--accent);
+  }
+
+  .prev-next .eyebrow {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+</style>

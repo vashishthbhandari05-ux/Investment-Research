@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorksCited from '../components/WorksCited.astro';
+import { tierOf } from '../lib/mla';
+import { getStudies } from '../lib/studies';
+import { SOURCE_KINDS, SOURCE_TIERS } from '../lib/taxonomy';
+import { url } from '../lib/url';
+
+const studies = await getStudies();
+const all = studies.flatMap((s) => s.data.sources);
+const byKind = Object.keys(SOURCE_KINDS)
+  .map((kind) => ({ kind, tier: SOURCE_KINDS[kind as keyof typeof SOURCE_KINDS], n: all.filter((s) => s.kind === kind).length }))
+  .filter((r) => r.n > 0);
+const tierCounts = ([1, 2, 3] as const).map((t) => ({ t, n: all.filter((s) => tierOf(s) === t).length }));
+---
+
+<BaseLayout title="Sources" description="Works Cited for every case study, with evidence tiers and annotations.">
+  <header class="page-head wrap">
+    <p class="eyebrow">Sources</p>
+    <h1>Sources and evidence</h1>
+    <p class="lede">
+      The complete Works Cited for every case study, in MLA format. Each entry records its evidence tier and what it
+      is used to establish. The same lists appear at the end of each study.
+    </p>
+  </header>
+
+  <div class="wrap content">
+    <section aria-labelledby="profile-title" class="profile">
+      <h2 id="profile-title">Evidence profile</h2>
+      <div class="profile-grid">
+        <dl class="tiers sans">
+          {
+            tierCounts.map(({ t, n }) => (
+              <div>
+                <dt>{SOURCE_TIERS[t].label}</dt>
+                <dd class="num">{n}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="table-wrap">
+          <table>
+            <caption>Sources by type, across all case studies</caption>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Tier</th>
+                <th scope="col" class="r">Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                byKind.map((r) => (
+                  <tr>
+                    <th scope="row">{r.kind}</th>
+                    <td>{r.tier}</td>
+                    <td class="r">{r.n}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="sans muted small">
+        Tier definitions are set out in the <a href={url('/methodology/#evidence')}>Methodology</a>.
+      </p>
+    </section>
+
+    {
+      studies.map((s) => (
+        <section class="study" aria-labelledby={`h-${s.id}`}>
+          <p class="eyebrow">{s.investor.name} · {s.data.target.shortName}</p>
+          <h2 id={`h-${s.id}`}>
+            <a href={url(`/research/${s.id}/`)}>{s.data.title}</a>
+          </h2>
+          <WorksCited sources={s.data.sources} headingId={`wc-${s.id}`} heading="Works Cited" headingLevel={3} />
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .content {
+    max-width: calc(48rem + 2 * var(--gutter));
+    margin-top: var(--space-7);
+  }
+
+  h2 {
+    font-size: var(--step-2);
+  }
+
+  .profile-grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 48rem) {
+    .profile-grid {
+      grid-template-columns: 14rem 1fr;
+    }
+  }
+
+  .tiers {
+    margin: 0;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .tiers div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--step--1);
+  }
+
+  .tiers dd {
+    margin: 0;
+    font-size: var(--step-2);
+    font-weight: 500;
+  }
+
+  .small {
+    font-size: var(--step--1);
+    margin-top: var(--space-4);
+  }
+
+  .study {
+    margin-top: var(--space-9);
+    padding-top: var(--space-5);
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .study h2 {
+    margin-top: var(--space-2);
+    font-size: var(--step-3);
+  }
+
+  .study h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .study h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .study :global(.works-cited h3) {
+    font-size: var(--step-0);
+    font-family: var(--font-sans);
+    margin-top: var(--space-6);
+  }
+</style>

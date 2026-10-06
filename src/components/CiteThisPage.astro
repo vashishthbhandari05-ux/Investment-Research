@@ -1,0 +1,35 @@
+---
+import { citeThisPage } from '../lib/mla';
+import { AUTHOR, SITE } from '../site.config';
+
+interface Props {
+  title: string;
+  date: Date;
+}
+
+const { title, date } = Astro.props;
+const href = new URL(Astro.url.pathname, Astro.site).toString();
+const html = citeThisPage({ author: AUTHOR.name, title, site: SITE.title, date, url: href });
+---
+
+<section class="cite-page" aria-labelledby="cite-this-page">
+  <h2 id="cite-this-page" class="eyebrow">Cite this case study (MLA)</h2>
+  <p class="entry" set:html={html} />
+</section>
+
+<style>
+  .cite-page {
+    margin-top: var(--space-7);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+
+  .entry {
+    margin-top: var(--space-2);
+    font-size: var(--step--1);
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+interface Props {
+  items: { slug: string; text: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="toc" aria-labelledby="toc-title">
+  <p id="toc-title" class="eyebrow">On this page</p>
+  <ol>
+    {
+      items.map((item, i) => (
+        <li>
+          <a href={`#${item.slug}`}>
+            <span class="n num">{String(i + 1).padStart(2, '0')}</span>
+            <span>{item.text}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .toc {
+    font-family: var(--font-sans);
+  }
+
+  ol {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr;
+    gap: var(--space-1);
+    padding: 0.32rem 0 0.32rem var(--space-3);
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    font-size: var(--step--1);
+    line-height: 1.35;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--ink);
+    border-left-color: var(--rule-strong);
+  }
+
+  a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .n {
+    color: var(--ink-3);
+    font-size: var(--step--2);
+    padding-top: 0.15em;
+  }
+</style>
+
+<script>
+  // Highlight the section currently in view. Progressive enhancement only.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const targets = links
+    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if ('IntersectionObserver' in window && targets.length) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((a) => a.classList.toggle('active', a.hash === `#${entry.target.id}`));
+        }
+      },
+      { rootMargin: '0px 0px -70% 0px' },
+    );
+    targets.forEach((t) => observer.observe(t));
+  }
+</script>

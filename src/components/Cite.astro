@@ -1,0 +1,19 @@
+---
+/**
+ * MLA parenthetical citation. Usage in MDX:
+ *   <Cite id="blk-8k-2024" />            → (BlackRock, “Form 8-K”)
+ *   <Cite id={["a", "b"]} />             → (A; B)
+ *   <Cite id="report" loc="12" />        → (Author 12)
+ */
+import { citationHtml, pageSources } from '../lib/citations';
+
+interface Props {
+  id: string | string[];
+  loc?: string;
+}
+
+const { id, loc } = Astro.props;
+const html = citationHtml(pageSources(Astro.locals), Array.isArray(id) ? id : [id], loc);
+---
+
+<Fragment set:html={html} />

@@ -1,0 +1,70 @@
+---
+import { citationHtml } from '../lib/citations';
+import type { Source } from '../lib/mla';
+
+interface Props {
+  figures: { value: string; label: string; source?: string }[];
+  sources: Source[];
+}
+
+const { figures, sources } = Astro.props;
+---
+
+<div class="key-figures" role="list" aria-label="Key figures">
+  {
+    figures.map((f) => (
+      <div class="figure-item" role="listitem">
+        <p class="v num">{f.value}</p>
+        <p class="label">
+          {f.label}
+          {f.source && <span class="src" set:html={citationHtml(sources, [f.source])} />}
+        </p>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .key-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 48rem) {
+    .key-figures {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .figure-item {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .v {
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .label {
+    margin-top: var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--step--2);
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+
+  .src {
+    display: block;
+    margin-top: var(--space-1);
+  }
+
+  .src :global(a) {
+    color: var(--ink-3);
+  }
+</style>

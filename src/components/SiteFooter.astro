@@ -1,0 +1,92 @@
+---
+import { AUTHOR, SITE } from '../site.config';
+import { url } from '../lib/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div>
+      <p class="name">{SITE.title}</p>
+      <p class="muted small">
+        An independent research portfolio by {AUTHOR.name}, {AUTHOR.level}, {AUTHOR.school}.
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href={url('/research/')}>Research</a></li>
+        <li><a href={url('/methodology/')}>Methodology</a></li>
+        <li><a href={url('/sources/')}>Sources</a></li>
+        <li><a href={url('/about/')}>About</a></li>
+      </ul>
+    </nav>
+    <p class="disclaimer small muted">
+      Educational research only. Nothing on this site is investment advice or a recommendation to buy or sell any
+      security. Analysis is based solely on publicly available information; figures are as reported by the cited
+      sources and may be revised. Citations follow MLA (8th edition). © {year} {AUTHOR.name}.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-9);
+    border-top: 1px solid var(--rule-strong);
+    background: var(--paper-2);
+    padding-block: var(--space-7);
+    font-family: var(--font-sans);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+  }
+
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: 1fr auto;
+    }
+    .disclaimer {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: var(--step-0);
+  }
+
+  .small {
+    font-size: var(--step--1);
+    line-height: 1.55;
+    margin-top: var(--space-2);
+  }
+
+  .disclaimer {
+    max-width: 52rem;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  a {
+    font-size: var(--step--1);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR } from '../site.config';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="About" description={`About ${AUTHOR.name} and this research project.`}>
+  <header class="page-head wrap">
+    <p class="eyebrow">About</p>
+    <h1>About the author and the project</h1>
+  </header>
+
+  <div class="wrap layout">
+    <dl class="profile sans" aria-label="Author details">
+      <div>
+        <dt>Author</dt>
+        <dd>{AUTHOR.name}</dd>
+      </div>
+      <div>
+        <dt>School</dt>
+        <dd>{AUTHOR.school}</dd>
+      </div>
+      <div>
+        <dt>Year</dt>
+        <dd>{AUTHOR.level}</dd>
+      </div>
+      <div>
+        <dt>Intended course</dt>
+        <dd>{AUTHOR.intendedCourse}</dd>
+      </div>
+      <div>
+        <dt>Contact</dt>
+        <dd>{AUTHOR.email}</dd>
+      </div>
+      <div>
+        <dt>Elsewhere</dt>
+        <dd>
+          <ul>
+            {
+              AUTHOR.links.map((l) => (
+                <li>
+                  {l.href.startsWith('[') ? (
+                    <span>
+                      {l.label} {l.href}
+                    </span>
+                  ) : (
+                    <a href={l.href} rel="me noopener">
+                      {l.label}
+                    </a>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="prose content">
+      <h2>About me</h2>
+      <p>
+        I am a Grade 12 student interested in investment research, financial markets and strategic decision-making. This
+        project documents my analysis of major institutional investments and the strategies behind them.
+      </p>
+
+      <h2>Why this project</h2>
+      <p>
+        Headlines report that an investor has bought a company for billions, but rarely explain why, or whether the
+        price made sense. I wanted to go further than the headline: to read the filings and announcements, understand
+        the business being acquired, and form my own view of the decision, supported by evidence and open about what I
+        cannot know.
+      </p>
+      <p>
+        I chose institutional investors because their decisions are among the best documented in finance, and because
+        they cover a wide range of strategies, from infrastructure platforms and private credit to long-term
+        conglomerate ownership. Studying several of them through the same framework makes it possible to compare how
+        different investors think.
+      </p>
+
+      <h2>How the work is done</h2>
+      <p>
+        Every case study follows the same twelve-point framework, relies first on primary sources such as regulatory
+        filings and company releases, and separates cited fact from my own interpretation. The full approach, including
+        how sources are graded and how risks are rated, is described in the <a href={url('/methodology/')}>Methodology</a>.
+      </p>
+
+      <h2>What comes next</h2>
+      <p>
+        Further case studies are in preparation (see the <a href={url('/research/')}>research programme</a>). A later
+        phase of the project will extend the research into a separate, clearly labelled section.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout > * {
+    min-width: 0;
+  }
+
+  .layout {
+    display: grid;
+    gap: var(--space-7);
+    margin-top: var(--space-7);
+  }
+
+  @media (min-width: 64rem) {
+    .layout {
+      grid-template-columns: 16rem minmax(0, 40rem);
+      gap: var(--space-8);
+    }
+  }
+
+  .profile {
+    margin: 0;
+    align-self: start;
+    border-top: 2px solid var(--rule-strong);
+    font-size: var(--step--1);
+  }
+
+  .profile div {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .profile dt {
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .profile dd {
+    margin: var(--space-1) 0 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .profile ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .content :global(h2) {
+    font-size: var(--step-2);
+  }
+
+  .content :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+</style>
