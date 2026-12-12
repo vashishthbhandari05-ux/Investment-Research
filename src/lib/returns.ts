@@ -6,6 +6,8 @@
  * year, growing at `growth` a year. The investor collects each year's
  * earnings, and at the end of `years` the business is valued at
  * `exitMultiple` × final-year earnings (whether or not it is actually sold).
+ * `payout` (default 1) is the share of each year's earnings that reaches the
+ * owners as cash; the rest is treated as reinvested in the business.
  */
 export interface ReturnsInput {
   price: number;
@@ -13,6 +15,7 @@ export interface ReturnsInput {
   growth: number;
   years: number;
   exitMultiple: number;
+  payout?: number;
 }
 
 export interface ReturnsResult {
@@ -41,14 +44,15 @@ export function irr(flows: number[]): number {
   return (lo + hi) / 2;
 }
 
-export function runModel({ price, earnings, growth, years, exitMultiple }: ReturnsInput): ReturnsResult {
+export function runModel({ price, earnings, growth, years, exitMultiple, payout = 1 }: ReturnsInput): ReturnsResult {
   const flows = [-price];
   let e = earnings;
   let collected = 0;
   for (let y = 1; y <= years; y++) {
     e *= 1 + growth;
-    collected += e;
-    flows.push(y === years ? e + e * exitMultiple : e);
+    const cash = e * payout;
+    collected += cash;
+    flows.push(y === years ? cash + e * exitMultiple : cash);
   }
   const endValue = e * exitMultiple;
   const total = collected + endValue;

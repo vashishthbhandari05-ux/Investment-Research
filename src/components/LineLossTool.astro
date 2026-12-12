@@ -1,0 +1,265 @@
+---
+/**
+ * Line-loss sensitivity for a wholesale fixed-line network: lines lost a
+ * year × revenue per line gives revenue lost; the share that falls through
+ * to EBITDA is compared with the company's own savings and growth targets,
+ * and capitalised at a valuation multiple.
+ */
+interface Props {
+  title: string;
+  /** Lines lost per year, thousands. */
+  lines: number;
+  /** Average revenue per line per month, euros. */
+  arpu: number;
+  /** Share of lost revenue that would have been EBITDA, %. */
+  dropThrough: number;
+  multiple: number;
+  /** Reference bars, EUR millions. */
+  savings: number;
+  savingsLabel: string;
+  growth: number;
+  growthLabel: string;
+  note?: string;
+}
+
+const { title, lines, arpu, dropThrough, multiple, savings, savingsLabel, growth, growthLabel, note } = Astro.props;
+
+function calc(l: number, a: number, d: number, x: number) {
+  const revenue = (l * 1000 * a * 12) / 1e6; // EUR m a year
+  const ebitda = revenue * (d / 100);
+  const value = (ebitda * x) / 1000; // EUR bn
+  return { revenue, ebitda, value };
+}
+
+const r = calc(lines, arpu, dropThrough, multiple);
+const m = (v: number) => `€${Math.round(v).toLocaleString('en-GB')}m`;
+const bn = (v: number) => `€${v.toFixed(1)}bn`;
+const max = Math.max(r.ebitda, savings, growth);
+const w = (v: number) => `${(Math.max(v, 0) / max) * 100}%`;
+const share = Math.round((r.ebitda / growth) * 100);
+---
+
+<figure class="tool lines" data-lines={JSON.stringify({ savings, growth })}>
+  <div class="tool-head">
+    <p class="tool-kicker">Line-loss tool</p>
+    <p class="tool-title">{title}</p>
+  </div>
+  <p class="tool-intro">
+    FiberCop is paid per active line by the retail providers that rent its network. When a household cancels or
+    switches to a rival network, that rent stops. Set how many lines are lost each year and see what it costs in
+    earnings and in value.
+  </p>
+
+  <div class="grid">
+    <div class="controls">
+      <div class="slider">
+        <div class="slider-top">
+          <label for="ll-lines">Lines lost per year</label>
+          <output data-out="lines">{lines.toLocaleString('en-GB')},000</output>
+        </div>
+        <input id="ll-lines" type="range" data-in="lines" min="0" max="1200" step="25" value={lines} />
+        <span class="slider-hint">About 700,000 were lost between mid-2025 and mid-2026</span>
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="ll-arpu">Revenue per line per month</label>
+          <output data-out="arpu">€{arpu}</output>
+        </div>
+        <input id="ll-arpu" type="range" data-in="arpu" min="12" max="32" step="1" value={arpu} />
+        <span class="slider-hint">Author’s estimate: 2025 revenue ÷ average active lines</span>
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="ll-drop">Share of lost revenue that was profit</label>
+          <output data-out="drop">{dropThrough}%</output>
+        </div>
+        <input id="ll-drop" type="range" data-in="drop" min="30" max="95" step="5" value={dropThrough} />
+        <span class="slider-hint">Assumption: a network’s costs barely fall when a line goes idle</span>
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="ll-mult">Value ÷ EBITDA</label>
+          <output data-out="mult">{multiple}×</output>
+        </div>
+        <input id="ll-mult" type="range" data-in="mult" min="7" max="15" step="0.5" value={multiple} />
+        <span class="slider-hint">KKR paid about 10.8× FiberCop’s 2025 EBITDAaL</span>
+      </div>
+    </div>
+
+    <div class="results" aria-live="polite">
+      <div class="stats">
+        <div class="stat">
+          <p class="stat-v" data-r="ebitda">{m(r.ebitda)}</p>
+          <p class="stat-l">EBITDA lost each year</p>
+        </div>
+        <div class="stat">
+          <p class="stat-v" data-r="value">{bn(r.value)}</p>
+          <p class="stat-l">Value lost each year</p>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="row">
+          <span class="row-l">EBITDA lost to line losses</span>
+          <span class="track"><span class="fill lost" data-r="lostBar" style={`width:${w(r.ebitda)}`}></span></span>
+          <span class="row-v num" data-r="ebitda2">{m(r.ebitda)}</span>
+        </div>
+        <div class="row">
+          <span class="row-l">{growthLabel}</span>
+          <span class="track"><span class="fill ref" data-r="growthBar" style={`width:${w(growth)}`}></span></span>
+          <span class="row-v num">{m(growth)}</span>
+        </div>
+        <div class="row">
+          <span class="row-l">{savingsLabel}</span>
+          <span class="track"><span class="fill ref" data-r="savingsBar" style={`width:${w(savings)}`}></span></span>
+          <span class="row-v num">{m(savings)}</span>
+        </div>
+      </div>
+      <p class:list={['hint', { below: share >= 100 }]} data-r="hint">
+        Line losses at this pace would cancel about {share}% of the growth FiberCop is targeting.
+      </p>
+    </div>
+  </div>
+  {note && <figcaption class="tool-note" set:html={note} />}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lines]').forEach((root) => {
+    const cfg = JSON.parse(root.dataset.lines!) as { savings: number; growth: number };
+    const val = (k: string) => Number(root.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!.value);
+    const el = (sel: string) => root.querySelector<HTMLElement>(sel)!;
+    const m = (v: number) => `€${Math.round(v).toLocaleString('en-GB')}m`;
+
+    const update = () => {
+      const l = val('lines');
+      const a = val('arpu');
+      const d = val('drop');
+      const x = val('mult');
+      const revenue = (l * 1000 * a * 12) / 1e6;
+      const ebitda = revenue * (d / 100);
+      const value = (ebitda * x) / 1000;
+      const max = Math.max(ebitda, cfg.savings, cfg.growth);
+      const pct = (v: number) => `${(Math.max(v, 0) / max) * 100}%`;
+      el('[data-out="lines"]').textContent = l === 0 ? '0' : `${l.toLocaleString('en-GB')},000`;
+      el('[data-out="arpu"]').textContent = `€${a}`;
+      el('[data-out="drop"]').textContent = `${d}%`;
+      el('[data-out="mult"]').textContent = `${x}×`;
+      el('[data-r="ebitda"]').textContent = m(ebitda);
+      el('[data-r="ebitda2"]').textContent = m(ebitda);
+      el('[data-r="value"]').textContent = `€${value.toFixed(1)}bn`;
+      el('[data-r="lostBar"]').style.width = pct(ebitda);
+      el('[data-r="growthBar"]').style.width = pct(cfg.growth);
+      el('[data-r="savingsBar"]').style.width = pct(cfg.savings);
+      const share = Math.round((ebitda / cfg.growth) * 100);
+      const hint = el('[data-r="hint"]');
+      hint.textContent =
+        share >= 100
+          ? `Line losses at this pace would wipe out all of the growth FiberCop is targeting, and more.`
+          : `Line losses at this pace would cancel about ${share}% of the growth FiberCop is targeting.`;
+      hint.classList.toggle('below', share >= 100);
+    };
+    root.querySelectorAll('input').forEach((i) => i.addEventListener('input', update));
+  });
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 44rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-7);
+    }
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .bars {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'l v'
+      't t';
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+  }
+
+  .row-l {
+    grid-area: l;
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+
+  .row-v {
+    grid-area: v;
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .track {
+    grid-area: t;
+    display: block;
+    height: 1.1rem;
+    background: var(--paper-2);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .lost {
+    background: var(--series-1);
+  }
+
+  .ref {
+    background: var(--series-neutral);
+  }
+
+  .hint {
+    margin-top: var(--space-5);
+    font-size: var(--step--1);
+    font-weight: 600;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--accent);
+  }
+
+  .hint.below {
+    border-left-color: var(--ink-3);
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .fill {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

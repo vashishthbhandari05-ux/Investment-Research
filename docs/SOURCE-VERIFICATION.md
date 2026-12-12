@@ -128,3 +128,52 @@ Assumptions in the Blackstone analysis (labelled on the page as the author’s):
 A$1.15bn (A$24bn ÷ 21), 12% required return, seven-year hold, bear/base/bull growth and end
 multiples, and the 10% EBITDA yield on cost in the build-out tool. The 2020→2024 “8×” compares
 two lower bounds and includes committed capex in 2024.
+
+## KKR–FiberCop
+
+File: `src/content/case-studies/kkr-fibercop.mdx`
+
+Drafted under the same restriction (search results only; no source opened directly). Several
+sources are in Italian. **The ownership percentages differ between sources** (the Treasury’s stake
+is given as 16% and as about 20%; ADIA, CPP and F2i stakes vary), so the page only states the
+Treasury’s ~16%. Check against the closing releases.
+
+| Source id | What to confirm |
+| --- | --- |
+| `tim-board-2023` | Board meeting 3–5 Nov 2023; binding offer of 16 Oct 2023; EV €18.8bn excl. Sparkle; up to €22bn with debt-transfer upsides and earn-outs; ~€14bn debt reduction; exact title. |
+| `tim-closing` | Closing on 1 Jul 2024; Optics BidCo; up to €22bn; €13.8bn net debt reduction; exact title. |
+| `f2i-closing` | Names of all five consortium members; date. |
+| `tim-fibercop-2021` | **Date and title are guesses** (currently 31 Mar 2021, “FiberCop Is Operational”); 58% / 37.5% / 4.5% split. |
+| `investing-2020` | 37.5% for about €1.8bn; EV about €7.7bn; date 31 Aug 2020. |
+| `ec-clearance` | Case M.11386; unconditional clearance; **date 30 May 2024** (taken from press reports). |
+| `sole-netco` | Treasury ~16%; F2i’s participation; earn-out tied to Open Fiber; date. |
+| `telecoms-vivendi` | 11–3 vote; €2.5bn payment on Open Fiber merger or regulatory change; Vivendi opposition. |
+| `telecoms-adia` | Optics BidCo and ADIA’s Azure Vista. |
+| `telecoms-newstart` | TIM’s “first European mover” wording. |
+| `fierce-close` | 15-year MSA at market prices, no minimum purchase commitment; headcount ~37,000 → ~17,000. |
+| `dcd-fastweb` | 4.5% for about €439m; date (June 2024). |
+| `fibercop-fy2025` | Revenue ~€3.8bn; EBITDA ~€2.0bn; organic EBITDAaL €1,745m; +2.1m homes to 14.3m; ~10% EBITDAaL growth guidance for 2026. |
+| `firstonline-fy2025` | Net debt €10.9bn (end-2025) vs €9.2bn (end-2024); ~88% fixed; €2.6bn cash; €115m cost savings. |
+| `fibercop-h1-2026` | Revenue €1,786m; organic EBITDAaL €810m; 45% margin; 13.4m active lines; FTTH lines +26%; PNRR completed; guidance confirmed. |
+| `mondo-h1-2026` | 15.3m homes at June 2026; 74% of ~20m target by 2027. |
+| `mondo-h1-2025` | 13.2m homes at June 2025, ~1m more than end-2024 (so ~12.2m at end-2024). |
+| `quifinanza-year` | ~€1.8bn invested in the first year. |
+| `fibercop-notes` | €2.8bn in three tranches: €1.2bn 4.75% 2030, €900m 5.125% 2032, €700m FRN 2031; 18 Jun 2025. |
+| `sp-rating` | **The exact rating** (reported as BB+, but the page URL says “BB”); negative outlook; date (Jan 2025). Prefer S&P’s own page. |
+| `pew-449` | €449m 2025 EBITDA gap; ~€2bn over five years; CEO resignation; **date** (currently Feb 2025). Original is an FT report. |
+| `me-dividend` | 364,000 lines lost in H1 2025; 14.1m vs 15m expected; dividend waiver; **date** (currently Oct 2025). |
+| `newstreet` | Underweight rating and the line-loss comment; date. |
+| `agcom-2026` | Delibera 58/26/CONS adopted 11 Mar 2026; wholesale-only status; SMP obligations; deregulated areas. |
+| `agcm-msa` | Provvedimento 31636 (Case I874); commitments on exclusivity, rebates and IRUs; **date** (currently Jul 2025). |
+| `milanofinanza-tim` | Service-quality dispute and possible arbitration; 30 Jul 2026. |
+| `reuters-openfiber` | Merger conditions “not in place”; commercial talks from 27 Apr 2026; state 16% of FiberCop and 60% of Open Fiber (via CDP); state-aid complaint. |
+| `concurrences-probe` | Investigation opened 24 Jul 2025. |
+| `dcd-objections` | Statement of Objections (Oct 2026; one report says 19 Oct); fines up to 1% of turnover; KKR’s statement. Prefer the Commission’s own press release. |
+| `kkr-q3-2026` | AUM about US$804bn at 30 Sep 2026 (figure taken from press coverage; confirm in the 10-Q). |
+
+Assumptions in the KKR analysis (labelled on the page as the author’s): the €18.8bn price (earn-outs
+ignored), 30% of EBITDAaL paid out each year, 8% required return, ten-year hold, bear/base/bull growth
+and end multiples; in the line-loss tool, revenue of about €23 per line per month and 70% of lost
+revenue being profit. The “≈ 2.45bn” plan figure in Figure 5 is reported EBITDA plus the €449m gap,
+which was itself a forecast made early in 2025. “About 700,000 lines lost” compares 14.1m (June 2025,
+press report) with 13.4m (June 2026, company release).

@@ -48,7 +48,13 @@ export const TABS = [
     theme: 'Data centres for cloud and AI demand',
     study: 'blackstone-airtrunk',
   },
-  { slug: 'kkr', investor: 'KKR', target: 'FiberCop', theme: 'Italy’s national fixed-line network' },
+  {
+    slug: 'kkr',
+    investor: 'KKR',
+    target: 'FiberCop',
+    theme: 'Italy’s national fixed-line network',
+    study: 'kkr-fibercop',
+  },
   { slug: 'apollo', investor: 'Apollo', target: 'Intel Fab 34 joint venture', theme: 'Financing a semiconductor factory' },
 ] as const satisfies readonly { slug: string; investor: string; target: string; theme: string; study?: string }[];
 

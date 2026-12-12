@@ -27,6 +27,8 @@ interface Props {
   multipleLabel?: string;
   /** Currency prefix for amounts, e.g. 'US$' or 'A$'. */
   currency?: string;
+  /** Share of each year's earnings paid out to the owners (default 1). */
+  payout?: number;
   note?: string;
 }
 
@@ -44,17 +46,18 @@ const {
   multipleRange = [8, 40],
   multipleLabel = 'Value at end ÷ final-year earnings',
   currency = 'US$',
+  payout = 1,
   note,
 } = Astro.props;
 
 const uid = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24);
 const base = scenarios.base;
-const r = runModel({ price, earnings, ...base });
+const r = runModel({ price, earnings, payout, ...base });
 const scaleMax = Math.max(price, r.total);
 const IRR_MIN = -0.05;
 const IRR_MAX = 0.25;
 const pos = (v: number) => `${Math.max(0, Math.min(100, ((v - IRR_MIN) / (IRR_MAX - IRR_MIN)) * 100))}%`;
-const config = JSON.stringify({ price, earnings, hurdle, scenarios, currency });
+const config = JSON.stringify({ price, earnings, hurdle, scenarios, currency, payout });
 ---
 
 <figure class="tool returns" data-returns={config}>
@@ -69,7 +72,7 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios, currency });
   <h3 class="tool-title">{title}</h3>
   <p class="tool-intro">
     Price paid: <strong>{fmtBn(price, currency)}</strong> ({priceLabel}). Starting earnings: <strong>{fmtBn(earnings, currency)}</strong> a
-    year ({earningsLabel}). Choose a scenario or move the sliders.
+    year ({earningsLabel}).{payout < 1 && <> Share paid out as cash each year: <strong>{Math.round(payout * 100)}%</strong>.</>} Choose a scenario or move the sliders.
   </p>
 
   <div class="grid">
@@ -162,7 +165,7 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios, currency });
           <span class="bar-val num" data-r="total">{fmtBn(r.total, currency)}</span>
         </div>
         <p class="legend">
-          <span><i class="k earned"></i>Earnings collected: <b data-r="collected">{fmtBn(r.collected, currency)}</b></span>
+          <span><i class="k earned"></i>Cash collected: <b data-r="collected">{fmtBn(r.collected, currency)}</b></span>
           <span><i class="k ending"></i>Value at end: <b data-r="end">{fmtBn(r.endValue, currency)}</b></span>
         </p>
       </div>
@@ -183,6 +186,7 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios, currency });
       hurdle: number;
       scenarios: Record<'bear' | 'base' | 'bull', Scn>;
       currency: string;
+      payout: number;
     };
     const input = (k: keyof Scn) => root.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!;
     const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
@@ -198,7 +202,7 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios, currency });
 
     const update = () => {
       const s = read();
-      const r = runModel({ price: cfg.price, earnings: cfg.earnings, ...s });
+      const r = runModel({ price: cfg.price, earnings: cfg.earnings, payout: cfg.payout, ...s });
       const max = Math.max(cfg.price, r.total);
       out('growth').textContent = fmtPct(s.growth, 0);
       out('years').textContent = `${s.years} years`;
