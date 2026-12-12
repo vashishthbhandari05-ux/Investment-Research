@@ -1,0 +1,226 @@
+---
+/**
+ * How a closed-end infrastructure fund generates income for its manager:
+ * annual management fees plus carried interest on profits above a hurdle.
+ * Deliberately simplified; the note states every simplification.
+ */
+interface Props {
+  title: string;
+  fundSize: number;
+  fundLabel: string;
+  note?: string;
+}
+
+const { title, fundSize, fundLabel, note } = Astro.props;
+const d = { fee: 1.25, life: 10, ret: 10, carry: 20, hurdle: 8 };
+
+function calc(size: number, feePct: number, life: number, retPct: number) {
+  const annualFee = size * (feePct / 100);
+  const fees = annualFee * life;
+  // Fund grows at `ret` a year over its life; carry is 20% of all profit if the
+  // fund's annual return clears the 8% hurdle (full catch-up assumed).
+  const profit = size * (Math.pow(1 + retPct / 100, life) - 1);
+  const carry = retPct >= d.hurdle ? profit * (d.carry / 100) : 0;
+  return { annualFee, fees, carry, total: fees + carry, profit };
+}
+
+const r = calc(fundSize, d.fee, d.life, d.ret);
+const bn = (v: number) => (v >= 10 ? `US$${v.toFixed(1)}bn` : `US$${v.toFixed(2)}bn`);
+const m = (v: number) => `US$${Math.round(v * 1000).toLocaleString('en-GB')}m`;
+const max = Math.max(r.total, 1);
+---
+
+<figure class="tool fees" data-fees={JSON.stringify({ fundSize, ...d })}>
+  <div class="tool-head">
+    <p class="tool-kicker">Fee income tool</p>
+    <p class="tool-title">{title}</p>
+  </div>
+  <p class="tool-intro">
+    Starting point: {fundLabel}, <strong>{bn(fundSize)}</strong>. A fund manager earns an annual management fee on
+    the fund, plus a share of profits (carried interest) if returns clear an {d.hurdle}% hurdle.
+  </p>
+
+  <div class="grid">
+    <div class="controls">
+      <div class="slider">
+        <div class="slider-top">
+          <label for="fee-size">Fund size</label>
+          <output data-out="size">{bn(fundSize)}</output>
+        </div>
+        <input id="fee-size" type="range" data-in="size" min="5" max="40" step="0.1" value={fundSize} />
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="fee-rate">Management fee per year</label>
+          <output data-out="fee">{d.fee.toFixed(2)}%</output>
+        </div>
+        <input id="fee-rate" type="range" data-in="fee" min="0.75" max="1.75" step="0.05" value={d.fee} />
+        <span class="slider-hint">Assumption: actual GIP terms are confidential</span>
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="fee-ret">Fund return per year</label>
+          <output data-out="ret">{d.ret}%</output>
+        </div>
+        <input id="fee-ret" type="range" data-in="ret" min="0" max="18" step="1" value={d.ret} />
+      </div>
+    </div>
+
+    <div class="results" aria-live="polite">
+      <div class="stats">
+        <div class="stat">
+          <p class="stat-v" data-r="annual">{m(r.annualFee)}</p>
+          <p class="stat-l">Management fees per year</p>
+        </div>
+        <div class="stat">
+          <p class="stat-v" data-r="total">{bn(r.total)}</p>
+          <p class="stat-l">Total to the manager over {d.life} years</p>
+        </div>
+      </div>
+      <div class="split">
+        <span class="split-bar">
+          <span class="part fee-part" data-r="feeBar" style={`width:${(r.fees / max) * 100}%`}></span>
+          <span class="part carry-part" data-r="carryBar" style={`width:${(r.carry / max) * 100}%`}></span>
+        </span>
+        <p class="legend">
+          <span><i class="k fee-part"></i>Fees: <b data-r="fees">{bn(r.fees)}</b></span>
+          <span><i class="k carry-part"></i>Carried interest: <b data-r="carry">{bn(r.carry)}</b></span>
+        </p>
+      </div>
+      <p class="hint" data-r="hint">
+        Fees are earned whatever happens; carried interest depends entirely on performance.
+      </p>
+    </div>
+  </div>
+  {note && <figcaption class="tool-note" set:html={note} />}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fees]').forEach((root) => {
+    const d = JSON.parse(root.dataset.fees!) as { life: number; carry: number; hurdle: number };
+    const val = (k: string) => Number(root.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!.value);
+    const el = (sel: string) => root.querySelector<HTMLElement>(sel)!;
+    const bn = (v: number) => (v >= 10 ? `US$${v.toFixed(1)}bn` : `US$${v.toFixed(2)}bn`);
+    const m = (v: number) => `US$${Math.round(v * 1000).toLocaleString('en-GB')}m`;
+
+    const update = () => {
+      const size = val('size');
+      const fee = val('fee');
+      const ret = val('ret');
+      const annualFee = size * (fee / 100);
+      const fees = annualFee * d.life;
+      const profit = size * (Math.pow(1 + ret / 100, d.life) - 1);
+      const carry = ret >= d.hurdle ? profit * (d.carry / 100) : 0;
+      const total = fees + carry;
+      const max = Math.max(total, 1);
+      el('[data-out="size"]').textContent = bn(size);
+      el('[data-out="fee"]').textContent = `${fee.toFixed(2)}%`;
+      el('[data-out="ret"]').textContent = `${ret}%`;
+      el('[data-r="annual"]').textContent = m(annualFee);
+      el('[data-r="total"]').textContent = bn(total);
+      el('[data-r="fees"]').textContent = bn(fees);
+      el('[data-r="carry"]').textContent = bn(carry);
+      el('[data-r="feeBar"]').style.width = `${(fees / max) * 100}%`;
+      el('[data-r="carryBar"]').style.width = `${(carry / max) * 100}%`;
+      el('[data-r="hint"]').textContent =
+        ret < d.hurdle
+          ? `Below the ${d.hurdle}% hurdle no carried interest is earned; only fees remain.`
+          : 'Fees are earned whatever happens; carried interest depends entirely on performance.';
+    };
+    root.querySelectorAll('input').forEach((i) => i.addEventListener('input', update));
+  });
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 44rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-7);
+    }
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .split {
+    margin-top: var(--space-6);
+  }
+
+  .split-bar {
+    display: flex;
+    height: 1.1rem;
+    background: var(--paper-2);
+  }
+
+  .part {
+    display: block;
+    height: 100%;
+    transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .fee-part {
+    background: var(--series-1);
+  }
+
+  .carry-part {
+    background: var(--series-3);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-2);
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+
+  .legend b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .k {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.4em;
+    vertical-align: -0.05em;
+  }
+
+  .hint {
+    margin-top: var(--space-4);
+    font-size: var(--step--1);
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .part {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .part,
+    .k {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

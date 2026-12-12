@@ -1,214 +1,137 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import StudyTable from '../components/StudyTable.astro';
+import Verdict from '../components/Verdict.astro';
 import { FRAMEWORK } from '../lib/framework';
-import { formatDate, formatMonthYear } from '../lib/format';
+import { formatDate } from '../lib/format';
 import { tierOf } from '../lib/mla';
 import { getStudies } from '../lib/studies';
 import { url } from '../lib/url';
+import { TABS } from '../site.config';
 
 const studies = await getStudies();
-const featured = studies.find((s) => s.data.featured) ?? studies[0];
-const allSources = studies.flatMap((s) => s.data.sources);
-const primaryCount = allSources.filter((s) => tierOf(s) === 1).length;
-const lastRevised = studies
+const cards = TABS.map((tab, i) => ({
+  tab,
+  n: String(i + 1).padStart(2, '0'),
+  study: 'study' in tab ? studies.find((s) => s.id === tab.study) : undefined,
+}));
+const sources = studies.flatMap((s) => s.data.sources);
+const primary = sources.filter((s) => tierOf(s) === 1).length;
+const published = cards.filter((c) => c.study).length;
+const revised = studies
   .map((s) => s.data.updated ?? s.data.published)
   .sort((a, b) => b.getTime() - a.getTime())[0];
-
-const principles = [
-  {
-    title: 'Evidence before opinion',
-    text: 'Every factual claim is cited. Interpretation is labelled as interpretation, so the reader can see where the evidence ends and judgement begins.',
-  },
-  {
-    title: 'Primary sources first',
-    text: 'Transaction terms come from regulatory filings and company releases. Press coverage adds context; commentary represents viewpoints, never facts.',
-  },
-  {
-    title: 'A consistent framework',
-    text: 'Each transaction is analysed against the same twelve questions, so that different deals, investors and strategies can be compared directly.',
-  },
-  {
-    title: 'Stated limitations',
-    text: 'Public information is incomplete. Each study records what could not be verified and what evidence would change its conclusion.',
-  },
-];
+const first = cards.find((c) => c.study) ?? cards[0];
 ---
 
 <BaseLayout>
-  <section class="hero wrap">
-    <div class="hero-text">
-      <p class="eyebrow">Independent research portfolio</p>
-      <h1>Case studies in institutional capital allocation</h1>
-      <p class="lede">
-        How do the world’s largest investors decide where to commit billions? This project examines major recent
-        investments and acquisitions by firms such as BlackRock, Blackstone, KKR, Apollo and Berkshire Hathaway: what
-        was bought, at what price, for what reasons, with what risks, and whether the evidence supports the decision.
-      </p>
-      <p class="actions sans">
-        <a class="btn" href={url('/research/')}>Read the research</a>
-        <a class="link-arrow" href={url('/methodology/')}>How each investment is analysed</a>
-      </p>
-    </div>
-    <dl class="glance sans" aria-label="Project at a glance">
-      <div>
-        <dt>Case studies published</dt>
-        <dd class="num">{studies.length}</dd>
-      </div>
-      <div>
-        <dt>Sources cited</dt>
-        <dd class="num">{allSources.length}</dd>
-      </div>
-      <div>
-        <dt>Primary (Tier 1) sources</dt>
-        <dd class="num">{primaryCount}</dd>
-      </div>
-      <div>
-        <dt>Last revised</dt>
-        <dd class="num small">{lastRevised ? formatMonthYear(lastRevised) : '—'}</dd>
-      </div>
-    </dl>
+  <section class="hero wrap" data-reveal>
+    <p class="eyebrow">Independent research portfolio</p>
+    <h1>Five major institutional investments, analysed.</h1>
+    <p class="lede">
+      When firms such as BlackRock, Blackstone, KKR, Apollo and Berkshire Hathaway commit billions to a single deal,
+      what are they really buying? Each tab below takes one investment and asks the same questions: what protects the
+      business from competitors, whether it can pay for itself, how much the investor could plausibly earn, and what
+      could go wrong. Every figure is sourced, and every judgement is labelled as such.
+    </p>
+    <p class="actions sans">
+      <a class="btn" href={url(`/${first.tab.slug}/`)}>Start with {first.tab.investor}</a>
+      <a class="link-arrow" href={url('/methodology/')}>How the analysis works</a>
+    </p>
   </section>
 
-  {
-    featured && (
-      <section class="featured wrap" aria-labelledby="featured-title">
-        <h2 class="section-label eyebrow" id="featured-title">
-          Featured case study
-        </h2>
-        <article class="feature">
-          <div class="feature-main">
-            <p class="eyebrow kicker">{featured.data.strategy.primary}</p>
-            <h3>
-              <a href={url(`/research/${featured.id}/`)}>{featured.data.title}</a>
-            </h3>
-            <p class="abstract">{featured.data.abstract}</p>
-            <a class="link-arrow" href={url(`/research/${featured.id}/`)}>
-              Read the full case study
-            </a>
-          </div>
-          <dl class="feature-facts sans">
-            <div>
-              <dt>Investor</dt>
-              <dd>{featured.investor.name}</dd>
-            </div>
-            <div>
-              <dt>Target</dt>
-              <dd>{featured.data.target.name}</dd>
-            </div>
-            <div>
-              <dt>Announced</dt>
-              <dd>{formatDate(featured.data.deal.announced)}</dd>
-            </div>
-            <div>
-              <dt>Size</dt>
-              <dd class="num">{featured.data.deal.valueLabel}</dd>
-            </div>
-            <div>
-              <dt>Type</dt>
-              <dd>{featured.data.deal.type}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{featured.data.deal.status}</dd>
-            </div>
-          </dl>
-        </article>
-      </section>
-    )
-  }
-
-  <section class="framework wrap" aria-labelledby="framework-title">
-    <div class="section-head">
-      <h2 id="framework-title">The analytical framework</h2>
-      <p class="muted">
-        Every case study answers the same twelve questions in the same order. The structure makes each analysis
-        complete and makes transactions directly comparable.
-      </p>
+  <div class="wrap">
+  <section class="glance sans" aria-label="At a glance" data-reveal>
+    <div>
+      <p class="g-v num"><span data-countup>{published}</span> of {TABS.length}</p>
+      <p class="g-l">Analyses published</p>
     </div>
-    <div class="framework-grid">
+    <div>
+      <p class="g-v num" data-countup>{sources.length}</p>
+      <p class="g-l">Sources cited</p>
+    </div>
+    <div>
+      <p class="g-v num" data-countup>{primary}</p>
+      <p class="g-l">Primary sources (filings and company releases)</p>
+    </div>
+    <div>
+      <p class="g-v">{revised ? formatDate(revised) : '—'}</p>
+      <p class="g-l">Last revised</p>
+    </div>
+  </section>
+  </div>
+
+  <section class="wrap investments" aria-labelledby="inv-title">
+    <h2 id="inv-title" class="section-title">The five investments</h2>
+    <ol class="cards">
       {
-        FRAMEWORK.map((group) => (
-          <div class="group">
-            <h3 class="eyebrow">{group.group}</h3>
-            <ol>
-              {group.items.map((item) => (
-                <li>
-                  <span class="n num">{String(item.n).padStart(2, '0')}</span>
+        cards.map(({ tab, n, study }) => (
+          <li class:list={['card', { ready: study }]} data-reveal>
+            <a href={url(`/${tab.slug}/`)}>
+              <span class="c-top sans">
+                <span class="c-n num">{n}</span>
+                <span class="c-status">{study ? 'Published' : 'In preparation'}</span>
+              </span>
+              <span class="c-investor">{tab.investor}</span>
+              <span class="c-target sans">{tab.target}</span>
+              <span class="c-theme">{tab.theme}</span>
+              {study && (
+                <span class="c-facts sans">
                   <span>
-                    <strong>{item.title}</strong>
-                    <span class="muted">{item.text}</span>
+                    <span class="c-k">Price</span>
+                    <span class="c-v num">US${study.data.deal.valueUsdBn}bn</span>
                   </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))
-      }
-    </div>
-    <p><a class="link-arrow" href={url('/methodology/')}>Read the full methodology</a></p>
-  </section>
-
-  <section class="programme wrap" aria-labelledby="programme-title">
-    <div class="section-head">
-      <h2 id="programme-title">Research programme</h2>
-      <p class="muted">
-        Published studies and those in preparation. Transactions are chosen to cover a range of investor types and
-        strategies rather than a single sector.
-      </p>
-    </div>
-    <StudyTable studies={studies} showPlanned />
-  </section>
-
-  <section class="principles wrap" aria-labelledby="principles-title">
-    <div class="section-head">
-      <h2 id="principles-title">Research principles</h2>
-    </div>
-    <ul>
-      {
-        principles.map((p) => (
-          <li>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
+                  <span>
+                    <span class="c-k">Year</span>
+                    <span class="c-v num">{study.data.deal.announced.getUTCFullYear()}</span>
+                  </span>
+                </span>
+              )}
+              {study && (
+                <span class="c-verdict">
+                  <Verdict rating={study.data.verdict.rating} summary={study.data.verdict.summary} compact />
+                </span>
+              )}
+              <span class="c-link sans">{study ? 'Read the analysis →' : 'View outline →'}</span>
+            </a>
           </li>
         ))
       }
-    </ul>
+    </ol>
+  </section>
+
+  <section class="wrap framework" aria-labelledby="fw-title" data-reveal>
+    <h2 id="fw-title" class="section-title">Six questions, asked of every investment</h2>
+    <ol class="steps sans">
+      {
+        FRAMEWORK.map((f) => (
+          <li>
+            <span class="s-n num">{String(f.n).padStart(2, '0')}</span>
+            <span class="s-h">{f.heading}</span>
+            <span class="s-q">{f.question}</span>
+            <span class="s-v">{f.visual}</span>
+          </li>
+        ))
+      }
+    </ol>
   </section>
 </BaseLayout>
 
 <style>
-  section + section {
-    margin-top: var(--space-9);
-  }
-
-  /* Hero */
   .hero {
-    display: grid;
-    gap: var(--space-7);
-    padding-top: var(--space-8);
+    padding-block: var(--space-8) var(--space-7);
   }
 
-  @media (min-width: 64rem) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr) 16rem;
-      gap: var(--space-8);
-      align-items: end;
-      padding-top: var(--space-9);
-    }
-  }
-
-  h1 {
+  .hero h1 {
     font-size: var(--step-5);
-    line-height: 1.04;
-    letter-spacing: -0.025em;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    max-width: 22ch;
     margin-top: var(--space-4);
-    max-width: 16ch;
   }
 
   .hero .lede {
+    max-width: 42rem;
     margin-top: var(--space-5);
-    max-width: 38rem;
   }
 
   .actions {
@@ -221,241 +144,247 @@ const principles = [
 
   .btn {
     display: inline-block;
+    padding: 0.7em 1.3em;
     background: var(--accent);
-    color: var(--paper);
-    text-decoration: none;
+    color: #fff;
     font-size: var(--step--1);
-    font-weight: 500;
-    padding: var(--space-3) var(--space-5);
+    font-weight: 600;
+    text-decoration: none;
     border-radius: var(--radius);
+    transition: background 0.2s ease;
   }
 
   .btn:hover {
     background: var(--accent-ink);
-    color: var(--paper);
+    color: #fff;
   }
 
   .glance {
-    margin: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-top: 2px solid var(--rule-strong);
-  }
-
-  @media (min-width: 64rem) {
-    .glance {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .glance div {
-    padding-block: var(--space-3);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .glance dt {
-    font-size: var(--step--2);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-
-  .glance dd {
-    margin: var(--space-1) 0 0;
-    font-size: var(--step-3);
-    font-weight: 500;
-    line-height: 1.1;
-  }
-
-  .glance dd.small {
-    font-size: var(--step-1);
-    padding-top: 0.3em;
-  }
-
-  /* Section headings */
-  .section-label {
-    padding-bottom: var(--space-3);
-    border-bottom: 2px solid var(--rule-strong);
-  }
-
-  .section-head {
-    border-top: 2px solid var(--rule-strong);
-    padding-top: var(--space-5);
-    margin-bottom: var(--space-6);
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  @media (min-width: 56rem) {
-    .section-head {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-      gap: var(--space-7);
-      align-items: baseline;
-    }
-  }
-
-  .section-head h2 {
-    font-size: var(--step-3);
-  }
-
-  .section-head p {
-    font-size: var(--step--1);
-    font-family: var(--font-sans);
-    line-height: 1.55;
-    max-width: 34rem;
-  }
-
-  /* Featured */
-  .feature {
-    display: grid;
-    gap: var(--space-6);
-    padding-top: var(--space-6);
-  }
-
-  @media (min-width: 56rem) {
-    .feature {
-      grid-template-columns: minmax(0, 1fr) 18rem;
-      gap: var(--space-8);
-    }
-  }
-
-  .kicker {
-    color: var(--accent);
-  }
-
-  .feature h3 {
-    font-size: var(--step-4);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    margin-top: var(--space-3);
-    max-width: 20ch;
-  }
-
-  .feature h3 a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .feature h3 a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
-
-  .abstract {
-    margin-top: var(--space-5);
-    color: var(--ink-2);
-    max-width: 40rem;
-    margin-bottom: var(--space-5);
-  }
-
-  .feature-facts {
-    margin: 0;
-    align-self: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding-block: var(--space-5);
     border-top: 1px solid var(--rule-strong);
-  }
-
-  .feature-facts div {
-    display: grid;
-    grid-template-columns: 6rem 1fr;
-    gap: var(--space-3);
-    padding-block: var(--space-3);
     border-bottom: 1px solid var(--rule);
-    font-size: var(--step--1);
-  }
-
-  .feature-facts dt {
-    color: var(--ink-3);
-  }
-
-  .feature-facts dd {
-    margin: 0;
-    font-weight: 500;
-  }
-
-  /* Framework */
-  .framework-grid {
-    display: grid;
-    gap: var(--space-6);
-    margin-bottom: var(--space-6);
-  }
-
-  @media (min-width: 56rem) {
-    .framework-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  .group h3 {
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--rule);
-    color: var(--accent);
-  }
-
-  .group ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-family: var(--font-sans);
-  }
-
-  .group li {
-    display: grid;
-    grid-template-columns: 2rem 1fr;
-    gap: var(--space-2);
-    padding-block: var(--space-3);
-    border-bottom: 1px solid var(--rule);
-    font-size: var(--step--1);
-    line-height: 1.45;
-  }
-
-  .group .n {
-    color: var(--ink-3);
-    font-size: var(--step--2);
-    padding-top: 0.2em;
-  }
-
-  .group strong {
-    display: block;
-    font-weight: 600;
-  }
-
-  .group .muted {
-    display: block;
-    margin-top: 0.15em;
-  }
-
-  /* Principles */
-  .principles ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-6);
   }
 
   @media (min-width: 48rem) {
-    .principles ul {
-      grid-template-columns: repeat(2, 1fr);
-      gap: var(--space-6) var(--space-8);
+    .glance {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
-  @media (min-width: 72rem) {
-    .principles ul {
-      grid-template-columns: repeat(4, 1fr);
+  .g-v {
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .g-l {
+    margin-top: var(--space-1);
+    font-size: var(--step--2);
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+
+  .section-title {
+    font-size: var(--step-3);
+    margin-bottom: var(--space-6);
+  }
+
+  .investments {
+    margin-top: var(--space-8);
+  }
+
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 40rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .principles h3 {
-    font-size: var(--step-1);
+  @media (min-width: 64rem) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .card.ready {
+      grid-row: span 2;
+    }
   }
 
-  .principles p {
-    margin-top: var(--space-2);
+  .card a {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: 1px solid var(--rule);
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      border-color 0.25s ease,
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .card.ready a {
+    border-top: 3px solid var(--accent);
+  }
+
+  .card:not(.ready) a {
+    background: transparent;
+  }
+
+  .card a:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px -18px rgba(22, 24, 29, 0.45);
+  }
+
+  .c-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .c-n {
+    color: var(--accent);
+  }
+
+  .c-status {
+    color: var(--ink-3);
+  }
+
+  .ready .c-status {
+    color: var(--accent);
+  }
+
+  .c-investor {
+    margin-top: var(--space-3);
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .c-target {
     font-size: var(--step--1);
-    font-family: var(--font-sans);
-    line-height: 1.6;
+    font-weight: 500;
     color: var(--ink-2);
+  }
+
+  .c-theme {
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+
+  .c-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  .c-facts > span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .c-k {
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+
+  .c-v {
+    font-size: var(--step-0);
+    font-weight: 600;
+  }
+
+  .c-verdict {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  .c-link {
+    margin-top: auto;
+    padding-top: var(--space-4);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .framework {
+    margin-top: var(--space-9);
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0 var(--space-6);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0 var(--space-2);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .s-n {
+    grid-row: span 3;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .s-h {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .s-q {
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+
+  .s-v {
+    margin-top: var(--space-1);
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card a {
+      transition: none;
+    }
+    .card a:hover {
+      transform: none;
+    }
   }
 </style>

@@ -6,9 +6,9 @@
   "headquarters": "New York",
   "ticker": "NYSE: BLK",
   "aum": {
-    "value": "US$10.0 trillion",
-    "asOf": "31 December 2023, the quarter in which the GIP deal was announced",
-    "sourceId": "bloomberg-aum"
+    "value": "US$14 trillion",
+    "asOf": "31 December 2025",
+    "sourceId": "blk-q4-2025"
   },
   "summary": "Best known for index funds, iShares exchange-traded funds and the Aladdin investment-technology platform, BlackRock has historically earned most of its revenue from management fees on public-market products."
 }

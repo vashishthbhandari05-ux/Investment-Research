@@ -21,7 +21,7 @@ const tones = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--s
 
 <figure class="figure stacked">
   <p class="figure-title">{title}</p>
-  <div class="bar" aria-hidden="true">
+  <div class="bar grow-x" aria-hidden="true">
     {
       parts.map((p, i) => (
         <span class="seg" style={`flex:${p.value} 1 0;background:${tones[i % tones.length]}`}>

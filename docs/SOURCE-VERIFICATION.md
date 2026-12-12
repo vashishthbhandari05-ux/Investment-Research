@@ -26,9 +26,24 @@ File: `src/content/case-studies/blackrock-global-infrastructure-partners.mdx`
 | `dsa-ports` | Exact date (currently “March 2026”, **uncertain**) and current status of the ports deal. |
 | `wam-aligned` | Date (21 Jul 2026), ~US$40bn EV and US$5bn growth-capital commitment. |
 | `pesp-ferc` | Exact publication date (currently “2024” only). |
+| `gip-fund1` | US$5.64bn first fund, 12 May 2008. |
+| `law360-fund2` | US$8.25bn second fund; exact date (currently “Sept. 2012”) and author. |
+| `ii-fund3` | US$15.8bn third fund, 27 Jan 2017. |
+| `ii-fund4` | US$22bn fourth fund; exact date (currently “Dec. 2019”). |
+| `bam-bif5` | Brookfield fund V: US$28bn fund plus ~US$2bn co-investment, 1 Dec 2023. |
+| `ii-kkr4` | KKR fund IV US$17bn; exact date (currently “2022”). |
+| `blk-notes` | US$3bn notes: US$0.5bn 4.70% 2029, US$1bn 5.00% 2034, US$1.5bn 5.25% 2054; use of proceeds. |
+| `blk-10k-2023` | 148,500,074 shares outstanding at 31 Dec 2023. |
+| `blk-10k-2025` | Infrastructure AUM US$112bn; 2025 infrastructure net inflows US$16bn; filing date. |
+| `blk-q4-2025` | Exact press-release title; US$14tn AUM; ~US$24bn 2025 revenue (+19%). |
+| `goodwin-terms` | That an 8% hurdle is the most common term. |
+| `brg-gp` | The price / trailing FRE range for listed GPs in Q1 2026 (the report gives 15.8× and 18.6×; confirm which is the latest). |
 
 Also re-check before publishing:
 
 - The status of the CK Hutchison ports transaction, which was unresolved at the time of writing.
 - Any newer BlackRock disclosure of GIP’s financial contribution. If one exists, update the
-  “Modestly accretive” row of the thesis-versus-evidence table in §8.
+  “Modestly accretive” row of the table in §6 (Verdict).
+
+Assumptions in the returns model (labelled on the page as the author’s): 9% required return,
+1.25% management fee in the fee tool, and the bear/base/bull growth rates and end multiples.

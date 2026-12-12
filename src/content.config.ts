@@ -1,7 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { SECTORS, SOURCE_KINDS, STRATEGY_NAMES, TRANSACTION_TYPES } from './lib/taxonomy';
+import { SECTORS, SOURCE_KINDS, STRATEGY_NAMES, TRANSACTION_TYPES, VERDICT_SCALE } from './lib/taxonomy';
 
 const isoDate = z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, 'Use YYYY, YYYY-MM or YYYY-MM-DD');
 
@@ -77,6 +77,11 @@ const caseStudies = defineCollection({
       .min(2)
       .max(4),
     risks: z.array(risk).min(3),
+    /** Overall judgement shown on the Verdict scale and the home page. */
+    verdict: z.object({
+      rating: z.enum(VERDICT_SCALE),
+      summary: z.string().max(220),
+    }),
     /** Overall confidence in the independent assessment. */
     confidence: z.enum(['Low', 'Moderate', 'Moderate–high', 'High']),
     published: z.coerce.date(),

@@ -4,9 +4,9 @@
  */
 export const SITE = {
   title: 'Institutional Investment Research',
-  tagline: 'Independent case studies of major institutional investments',
+  tagline: 'Five major institutional investments, analysed',
   description:
-    'An independent research portfolio analysing major recent investments and acquisitions by large institutional investors: the transaction, the strategic rationale, the risks, and an evidence-based assessment.',
+    'An independent research portfolio analysing five major investments by large institutional investors: the competitive advantage behind each deal, whether it is financially viable, the returns it could plausibly earn, and the risks.',
   lang: 'en-GB',
 };
 
@@ -22,10 +22,22 @@ export const AUTHOR = {
   ],
 };
 
-/** Case studies planned for the research programme but not yet published. */
-export const PLANNED_STUDIES = [
-  { investor: 'Blackstone', target: 'AirTrunk', theme: 'Digital infrastructure' },
-  { investor: 'KKR', target: 'FiberCop (Telecom Italia NetCo)', theme: 'Infrastructure carve-out' },
-  { investor: 'Apollo', target: 'Intel Fab 34 joint venture', theme: 'Structured capital' },
-  { investor: 'Berkshire Hathaway', target: 'OxyChem', theme: 'Conglomerate acquisition' },
-];
+/**
+ * The five investments, one per tab, in the order they appear in the
+ * navigation. `study` is the id of the case-study file once it is published.
+ */
+export const TABS = [
+  {
+    slug: 'blackrock',
+    investor: 'BlackRock',
+    target: 'Global Infrastructure Partners',
+    theme: 'Buying an infrastructure investment firm',
+    study: 'blackrock-global-infrastructure-partners',
+  },
+  { slug: 'blackstone', investor: 'Blackstone', target: 'AirTrunk', theme: 'Data centres for cloud and AI demand' },
+  { slug: 'kkr', investor: 'KKR', target: 'FiberCop', theme: 'Italy’s national fixed-line network' },
+  { slug: 'apollo', investor: 'Apollo', target: 'Intel Fab 34 joint venture', theme: 'Financing a semiconductor factory' },
+  { slug: 'berkshire', investor: 'Berkshire Hathaway', target: 'OxyChem', theme: 'A cash-generating chemicals business' },
+] as const satisfies readonly { slug: string; investor: string; target: string; theme: string; study?: string }[];
+
+export type Tab = (typeof TABS)[number];

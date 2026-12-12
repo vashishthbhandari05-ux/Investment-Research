@@ -9,7 +9,7 @@ const sections = [
   { slug: 'framework', text: 'The analytical framework' },
   { slug: 'evidence', text: 'Evidence standards' },
   { slug: 'risk', text: 'Risk assessment' },
-  { slug: 'valuation', text: 'Valuation approach' },
+  { slug: 'valuation', text: 'Expected returns model' },
   { slug: 'taxonomy', text: 'Strategy classification' },
   { slug: 'citation', text: 'Citation style' },
   { slug: 'limitations', text: 'Limitations' },
@@ -70,39 +70,57 @@ const impact = {
 
       <h2 id="framework">The analytical framework</h2>
       <p>
-        Every case study answers the same twelve questions in the same order. Points one to four are summarised in a
-        fact sheet at the top of each study; the rest correspond to numbered sections.
+        Every investment has its own tab, and every tab answers the same six questions in the same order. Each section
+        pairs written analysis with a visual or interactive tool, so that the reasoning can be checked as well as read.
       </p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th scope="col">No.</th>
-              <th scope="col">Question</th>
-              <th scope="col">What it covers</th>
-              <th scope="col">Location</th>
+              <th scope="col">Section</th>
+              <th scope="col">Question answered</th>
+              <th scope="col">Visual or tool</th>
             </tr>
           </thead>
           <tbody>
             {
-              FRAMEWORK.flatMap((g) =>
-                g.items.map((item) => (
-                  <tr>
-                    <td class="num">{item.n}</td>
-                    <th scope="row">{item.title}</th>
-                    <td>{item.text}</td>
-                    <td class="nowrap">{item.where}</td>
-                  </tr>
-                )),
-              )
+              FRAMEWORK.map((item) => (
+                <tr>
+                  <td class="num">{String(item.n).padStart(2, '0')}</td>
+                  <th scope="row">{item.heading}</th>
+                  <td>
+                    {item.question} <span class="muted">{item.text}</span>
+                  </td>
+                  <td>{item.visual}</td>
+                </tr>
+              ))
             }
           </tbody>
         </table>
       </div>
+
+      <h3>Competitive advantage: the moat scorecard</h3>
       <p>
-        Section 8, the independent analysis, follows a fixed internal structure. It assesses the investment thesis,
-        applies a simple valuation lens, compares the claims made at announcement with evidence since, presents the
-        strongest counter-argument, lists what would change the conclusion, and ends with a stated confidence level.
+        A competitive advantage, or “moat”, is whatever stops rivals from copying a business and competing away its
+        profits. Each investment is scored from 0 (none) to 5 (very strong) on the sources of advantage that matter for
+        that business, such as scale, switching costs, locked-in customers, scarce assets, regulation and network
+        effects. The average gives an overall rating: 4 or more is a wide moat, 3 to 4 moderate, 2 to 3 narrow. Scores
+        are judgements, so each one is explained in a short note next to it.
+      </p>
+
+      <h3>Viability</h3>
+      <p>
+        Viability asks whether the business can pay for itself: whether its earnings are reliable and growing, whether
+        they cover the cost of any debt used to buy it, and how much the deal dilutes the investor’s own shareholders.
+      </p>
+
+      <h3>The verdict scale</h3>
+      <p>
+        Each investment ends with a rating on a five-point scale: <strong>Overpaid</strong>, <strong>Expensive</strong>,
+        <strong>Fair</strong>, <strong>Good</strong> or <strong>Excellent</strong>. The rating weighs the quality of the
+        business against the price paid and the returns the model suggests. It is accompanied by the strongest argument
+        against it and the developments that would change it.
       </p>
 
       <h2 id="evidence">Evidence standards</h2>
@@ -145,7 +163,7 @@ const impact = {
         <li><strong>Company statements</strong> are the parties’ own descriptions of their aims. They show intent, not outcome.</li>
         <li><strong>Analyst interpretation</strong> is the author’s reasoning or judgement, set apart in shaded panels.</li>
       </ul>
-      <p>Section 8 is interpretation throughout and is marked as such.</p>
+      <p>The Competitive advantage and Verdict sections are interpretation throughout and are marked as such.</p>
 
       <h2 id="risk">Risk assessment</h2>
       <p>
@@ -179,17 +197,33 @@ const impact = {
         explicit and comparable between studies, not in precision.
       </p>
 
-      <h2 id="valuation">Valuation approach</h2>
+      <h2 id="valuation">Expected returns model</h2>
       <p>
-        Valuation is assessed with simple, transparent ratios computed from disclosed figures, such as price to
-        earnings, price to fee-related earnings, or enterprise value to operating profit. Where a conclusion depends on
-        future growth, an illustrative sensitivity table shows how the result changes under different assumptions.
-        Every calculation states its inputs, so that it can be reproduced from the cited sources.
+        Investors rarely disclose the returns they expect from a deal, so each tab estimates them with a simple,
+        transparent model. The investor pays the price today. The business earns a starting level of profit that grows
+        at a chosen rate, and the investor collects those earnings each year. At the end of the period the business is
+        valued at a multiple of its final-year earnings, whether or not it is actually sold.
+      </p>
+      <p>From these cash flows the model calculates two standard measures:</p>
+      <ul>
+        <li>
+          <strong>Money multiple</strong>: total received divided by the price paid. A multiple of 2.0× means the
+          investor doubled its money.
+        </li>
+        <li>
+          <strong>Annual return (IRR)</strong>: the yearly rate of return that the cash flows represent, allowing for
+          when the money is received.
+        </li>
+      </ul>
+      <p>
+        The result is compared with a required return, the minimum a reasonable investor would accept for the risk.
+        Three scenarios (bear, base and bull) are set out with their assumptions, and readers can change the
+        assumptions themselves with the sliders. Inputs come from cited sources wherever possible; where an input is an
+        assumption, it is labelled as one.
       </p>
       <p>
-        The studies do not build discounted cash-flow models. Public information rarely supports forecasts precise
-        enough to make such models meaningful. A simple calculation with honest caveats is preferred to an elaborate
-        model built on guesses.
+        The model is deliberately simple. Public information rarely supports precise forecasts, so a clear calculation
+        with honest caveats is preferred to an elaborate model built on guesses. It is an illustration, not a valuation.
       </p>
 
       <h2 id="taxonomy">Strategy classification</h2>

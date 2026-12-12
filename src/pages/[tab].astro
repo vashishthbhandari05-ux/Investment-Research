@@ -1,0 +1,515 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Assessment from '../components/Assessment.astro';
+import BarChart from '../components/BarChart.astro';
+import Callout from '../components/Callout.astro';
+import Cite from '../components/Cite.astro';
+import CiteThisPage from '../components/CiteThisPage.astro';
+import ColumnChart from '../components/ColumnChart.astro';
+import FactSheet from '../components/FactSheet.astro';
+import FeeCalculator from '../components/FeeCalculator.astro';
+import KeyFigures from '../components/KeyFigures.astro';
+import MoatScorecard from '../components/MoatScorecard.astro';
+import ReturnsCalculator from '../components/ReturnsCalculator.astro';
+import RiskMatrix from '../components/RiskMatrix.astro';
+import StackedBar from '../components/StackedBar.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import Timeline from '../components/Timeline.astro';
+import Verdict from '../components/Verdict.astro';
+import WorksCited from '../components/WorksCited.astro';
+import { citationHtml } from '../lib/citations';
+import { FRAMEWORK } from '../lib/framework';
+import { formatDate, isoDate, readingTime } from '../lib/format';
+import { getStudies, type StudyWithInvestor } from '../lib/studies';
+import { url } from '../lib/url';
+import { AUTHOR, TABS, type Tab } from '../site.config';
+
+export async function getStaticPaths() {
+  const studies = await getStudies();
+  return TABS.map((tab, i) => ({
+    params: { tab: tab.slug },
+    props: {
+      tab,
+      index: i,
+      study: 'study' in tab ? studies.find((s) => s.id === tab.study) : undefined,
+    },
+  }));
+}
+
+interface Props {
+  tab: Tab;
+  index: number;
+  study?: StudyWithInvestor;
+}
+
+const { tab, index, study } = Astro.props;
+const prev = TABS[index - 1];
+const next = TABS[index + 1];
+const number = String(index + 1).padStart(2, '0');
+
+let page: {
+  Content: Awaited<ReturnType<typeof render>>['Content'];
+  toc: { slug: string; text: string }[];
+  minutes: number;
+} | null = null;
+
+if (study) {
+  Astro.locals.sources = study.data.sources;
+  Astro.locals.risks = study.data.risks;
+  const { Content, headings } = await render(study);
+  const sections = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+  page = { Content, toc: [...sections, { slug: 'works-cited', text: 'Sources' }], minutes: readingTime(study.body ?? '') };
+}
+const data = study?.data;
+const investor = study?.investor;
+---
+
+<BaseLayout
+  title={data ? data.title : `${tab.investor} — ${tab.target}`}
+  description={data ? data.subtitle : `${tab.investor}’s investment in ${tab.target}: analysis in preparation.`}
+  type={data ? 'article' : 'website'}
+>
+  {
+    study && data && investor && page ? (
+      <article class="case">
+        <header class="wrap case-head" data-reveal>
+          <p class="eyebrow kicker">
+            Investment {number} of {String(TABS.length).padStart(2, '0')} · {data.strategy.primary}
+          </p>
+          <h1>{data.title}</h1>
+          <p class="lede">{data.subtitle}</p>
+          <p class="meta sans">
+            <span>By {AUTHOR.name}</span>
+            <span>
+              Published <time datetime={isoDate(data.published)}>{formatDate(data.published)}</time>
+            </span>
+            {data.updated && (
+              <span>
+                Revised <time datetime={isoDate(data.updated)}>{formatDate(data.updated)}</time>
+              </span>
+            )}
+            <span>{page.minutes} min read</span>
+            <span>{data.sources.length} sources</span>
+          </p>
+        </header>
+
+        <div class="wrap">
+          <KeyFigures figures={data.keyFigures} sources={data.sources} />
+        </div>
+
+        <div class="wrap case-grid">
+          <aside class="toc-col">
+            <div class="sticky">
+              <TableOfContents items={page.toc} />
+              <button type="button" class="print-btn sans no-print" onclick="window.print()">
+                Print or save as PDF
+              </button>
+            </div>
+          </aside>
+
+          <div class="main">
+            <section class="abstract" aria-labelledby="abstract" data-reveal>
+              <h2 id="abstract" class="eyebrow">In brief</h2>
+              <p>{data.abstract}</p>
+            </section>
+
+            <Verdict rating={data.verdict.rating} summary={data.verdict.summary} />
+
+            <FactSheet study={data} investor={investor} />
+
+            <section class="investor sans" aria-labelledby="about-investor" data-reveal>
+              <h2 id="about-investor" class="eyebrow">About the investor</h2>
+              <p>
+                <strong>{investor.legalName}</strong> — {investor.type}, founded {investor.founded}, headquartered in{' '}
+                {investor.headquarters}
+                {investor.ticker && ` (${investor.ticker})`}. Assets under management:{' '}
+                <strong>{investor.aum.value}</strong> ({investor.aum.asOf}){' '}
+                <Fragment set:html={citationHtml(data.sources, [investor.aum.sourceId])} />. {investor.summary}
+              </p>
+            </section>
+
+            <div class="prose body">
+              <page.Content
+                components={{
+                  Cite,
+                  Callout,
+                  RiskMatrix,
+                  BarChart,
+                  ColumnChart,
+                  StackedBar,
+                  Timeline,
+                  Assessment,
+                  MoatScorecard,
+                  ReturnsCalculator,
+                  FeeCalculator,
+                  Verdict,
+                }}
+              />
+            </div>
+
+            <WorksCited sources={data.sources} heading="Sources" />
+
+            <p class="confidence sans">
+              <span class="eyebrow">Overall confidence in this assessment</span>
+              <strong>{data.confidence}</strong>
+              <span class="muted">
+                Last revised {formatDate(data.updated ?? data.published)}. Figures reflect sources available at that
+                date.
+              </span>
+            </p>
+
+            <CiteThisPage title={data.title} date={data.updated ?? data.published} />
+          </div>
+        </div>
+      </article>
+    ) : (
+      <article class="wrap placeholder">
+        <header class="case-head" data-reveal>
+          <p class="eyebrow kicker">
+            Investment {number} of {String(TABS.length).padStart(2, '0')} · In preparation
+          </p>
+          <h1>
+            {tab.investor} and {tab.target}
+          </h1>
+          <p class="lede">{tab.theme}.</p>
+        </header>
+        <div class="soon" data-reveal>
+          <p>
+            This analysis is being researched. When published it will answer the same six questions as every other
+            investment on this site:
+          </p>
+          <ol class="steps">
+            {FRAMEWORK.map((f) => (
+              <li>
+                <span class="step-n num">{String(f.n).padStart(2, '0')}</span>
+                <span class="step-h">{f.heading}</span>
+                <span class="step-q">{f.question}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </article>
+    )
+  }
+
+  <nav class="wrap tab-nav sans" aria-label="Previous and next investment">
+    {
+      prev ? (
+        <a href={url(`/${prev.slug}/`)}>
+          <span class="eyebrow">← Previous</span>
+          {prev.investor} · {prev.target}
+        </a>
+      ) : (
+        <a href={url('/')}>
+          <span class="eyebrow">← Home</span>
+          Overview of all five investments
+        </a>
+      )
+    }
+    {
+      next && (
+        <a href={url(`/${next.slug}/`)} class="next">
+          <span class="eyebrow">Next →</span>
+          {next.investor} · {next.target}
+        </a>
+      )
+    }
+  </nav>
+</BaseLayout>
+
+<style>
+  .case-head {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .kicker {
+    color: var(--accent);
+  }
+
+  h1 {
+    font-size: var(--step-5);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    max-width: 20ch;
+    margin-top: var(--space-3);
+  }
+
+  .lede {
+    margin-top: var(--space-5);
+    max-width: 40rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+    font-size: var(--step--1);
+    color: var(--ink-3);
+  }
+
+  .case-grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-7);
+  }
+
+  @media (min-width: 64rem) {
+    .case-grid {
+      grid-template-columns: 14rem minmax(0, 44rem);
+      gap: var(--space-8);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .case-grid {
+      grid-template-columns: 15rem minmax(0, 46rem);
+    }
+  }
+
+  .toc-col {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .toc-col {
+      display: block;
+    }
+    .sticky {
+      position: sticky;
+      top: calc(var(--header-h, 7rem) + var(--space-5));
+      max-height: calc(100vh - var(--header-h, 7rem) - 2 * var(--space-5));
+      overflow-y: auto;
+      padding-bottom: var(--space-4);
+    }
+  }
+
+  .print-btn {
+    margin-top: var(--space-5);
+    font-size: var(--step--2);
+    font-weight: 500;
+    color: var(--ink-2);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+  }
+
+  .print-btn:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+
+  .main {
+    counter-reset: section;
+    min-width: 0;
+  }
+
+  .main > :global(* + *) {
+    margin-top: var(--space-7);
+  }
+
+  .abstract {
+    border-left: 3px solid var(--accent);
+    padding-left: var(--space-5);
+  }
+
+  .abstract p {
+    margin-top: var(--space-2);
+    font-size: var(--step-0);
+    line-height: 1.6;
+  }
+
+  .investor {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .investor p {
+    margin-top: var(--space-2);
+  }
+
+  .investor strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Numbered section headings (also applied to Sources). */
+  .main :global(.prose h2),
+  .main :global(.works-cited h2) {
+    counter-increment: section;
+  }
+
+  .main :global(.prose h2::before),
+  .main :global(.works-cited h2::before) {
+    content: counter(section, decimal-leading-zero);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: var(--space-2);
+  }
+
+  .main :global(.works-cited h2) {
+    font-size: var(--step-3);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .body :global(.cite) {
+    font-family: var(--font-sans);
+    font-size: 0.78em;
+    color: var(--ink-3);
+    white-space: normal;
+  }
+
+  .body :global(.cite a) {
+    color: var(--ink-3);
+    text-decoration-color: var(--rule);
+  }
+
+  .body :global(.cite a:hover) {
+    color: var(--accent);
+  }
+
+  .body :global(table) {
+    margin-block: var(--space-5);
+  }
+
+  .confidence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--step--1);
+  }
+
+  .confidence strong {
+    font-size: var(--step-0);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .confidence .muted {
+    flex-basis: 100%;
+  }
+
+  /* Placeholder tabs */
+  .placeholder .case-head {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .soon {
+    max-width: 44rem;
+    margin-top: var(--space-6);
+  }
+
+  .steps {
+    list-style: none;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 2.5rem 11rem 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--step--1);
+    align-items: baseline;
+  }
+
+  @media (max-width: 36rem) {
+    .steps li {
+      grid-template-columns: 2.5rem 1fr;
+    }
+    .step-q {
+      grid-column: 2;
+    }
+  }
+
+  .step-n {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .step-h {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .step-q {
+    color: var(--ink-3);
+  }
+
+  .tab-nav {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  @media (min-width: 40rem) {
+    .tab-nav {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .tab-nav a {
+    display: block;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .tab-nav .next {
+    text-align: right;
+    grid-column: -2;
+  }
+
+  .tab-nav a:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .tab-nav .eyebrow {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-nav a {
+      transition: none;
+    }
+    .tab-nav a:hover {
+      transform: none;
+    }
+  }
+
+  @media print {
+    .tab-nav {
+      display: none;
+    }
+  }
+</style>

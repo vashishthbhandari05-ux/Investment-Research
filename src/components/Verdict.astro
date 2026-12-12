@@ -1,0 +1,129 @@
+---
+import { VERDICT_SCALE, type VerdictRating } from '../lib/taxonomy';
+
+interface Props {
+  rating: VerdictRating;
+  summary: string;
+  compact?: boolean;
+}
+
+const { rating, summary, compact = false } = Astro.props;
+const idx = VERDICT_SCALE.indexOf(rating);
+---
+
+<figure class:list={['verdict', { compact }]} data-reveal>
+  {!compact && <p class="eyebrow">Overall verdict</p>}
+  <p class="rating">
+    <span class="visually-hidden">Rated </span>{rating}<span class="visually-hidden">
+      on a five-point scale from {VERDICT_SCALE[0]} to {VERDICT_SCALE[VERDICT_SCALE.length - 1]}</span
+    >
+  </p>
+  <ol class="scale" aria-hidden="true">
+    {VERDICT_SCALE.map((r, i) => <li class:list={{ on: i === idx, past: i < idx }}>{r}</li>)}
+  </ol>
+  {!compact && <p class="summary">{summary}</p>}
+</figure>
+
+<style>
+  .verdict {
+    font-family: var(--font-sans);
+    border: 1px solid var(--rule-strong);
+    border-top: 4px solid var(--accent);
+    background: #fff;
+    padding: var(--space-5);
+    margin-block: var(--space-6);
+  }
+
+  .rating {
+    font-family: var(--font-serif);
+    font-size: var(--step-4);
+    font-weight: 600;
+    line-height: 1.05;
+    color: var(--accent);
+    margin-top: var(--space-2);
+  }
+
+  .scale {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+
+  .scale li {
+    margin: 0;
+    position: relative;
+    padding-top: 10px;
+    font-size: var(--step--2);
+    color: var(--ink-3);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .scale li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--paper-3);
+  }
+
+  .scale li.past::before {
+    background: var(--series-3);
+  }
+
+  .scale li.on::before {
+    background: var(--accent);
+  }
+
+  .scale li.on {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .summary {
+    margin-top: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--step-0);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .compact {
+    border: 0;
+    background: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .compact .rating {
+    font-size: var(--step-1);
+    margin-top: 0;
+  }
+
+  .compact .scale {
+    margin-top: var(--space-2);
+  }
+
+  .compact .scale li {
+    font-size: 0.68rem;
+    padding-top: 8px;
+  }
+
+  @media (max-width: 30rem) {
+    .compact .scale li {
+      font-size: 0;
+    }
+  }
+
+  @media print {
+    .scale li::before {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

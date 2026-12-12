@@ -45,7 +45,7 @@ const top = max ?? Math.max(...data.map((d) => d.value));
               <td>
                 <span class="bar-row">
                   <span class="track" aria-hidden="true">
-                    <span class="bar" style={`width:${(d.value / top) * 100}%`} />
+                    <span class="bar grow-x" style={`width:${(d.value / top) * 100}%`} />
                   </span>
                   <span class="val num">{d.display ?? `${d.value}${unit}`}</span>
                 </span>
