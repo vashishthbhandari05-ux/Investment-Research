@@ -1,0 +1,97 @@
+---
+/**
+ * A single, attributed pull quote. Used sparingly: a quotation that frames
+ * the analysis, cited like any other source.
+ *   <Quote by="Warren Buffett" role="…" cite="source-id">Text</Quote>
+ */
+import { citationHtml, pageSources } from '../lib/citations';
+
+interface Props {
+  by: string;
+  role?: string;
+  cite?: string;
+}
+
+const { by, role, cite } = Astro.props;
+const citation = cite ? citationHtml(pageSources(Astro.locals), [cite]) : '';
+---
+
+<figure class="pull" data-reveal>
+  <span class="mark" aria-hidden="true">“</span>
+  <blockquote>
+    <p><slot /></p>
+  </blockquote>
+  <figcaption class="sans">
+    <span class="by">{by}</span>
+    {role && <span class="role">{role}</span>}
+    {citation && <span class="src" set:html={citation} />}
+  </figcaption>
+</figure>
+
+<style>
+  .pull {
+    position: relative;
+    margin-block: var(--space-7);
+    padding: var(--space-6) 0 var(--space-5);
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .mark {
+    position: absolute;
+    top: 0.1rem;
+    left: -0.05em;
+    font-family: var(--font-serif);
+    font-size: 4.5rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .pull blockquote {
+    margin: 0;
+    padding-left: 2.6rem;
+    border-left: 0;
+    font-style: normal;
+    color: var(--ink);
+  }
+
+  .pull blockquote p {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.35;
+    font-weight: 450;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-4);
+    padding-left: 2.6rem;
+    font-size: var(--step--1);
+    color: var(--ink-3);
+  }
+
+  .by {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  @media (max-width: 36rem) {
+    .pull blockquote,
+    figcaption {
+      padding-left: 0;
+    }
+
+    .pull {
+      padding-top: var(--space-7);
+    }
+
+    .pull blockquote p {
+      font-size: var(--step-1);
+    }
+  }
+</style>

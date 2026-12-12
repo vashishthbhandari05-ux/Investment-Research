@@ -1,0 +1,274 @@
+---
+/**
+ * Buffett-style yield test: what a whole business earns after tax, as a
+ * percentage of the price paid, compared with the yield on U.S. Treasuries
+ * (the buyer's risk-free alternative for the same cash).
+ */
+interface Preset {
+  label: string;
+  pretax: number;
+}
+
+interface Props {
+  title: string;
+  price: number;
+  priceLabel: string;
+  presets: Preset[];
+  initial: number;
+  taxRate: number;
+  treasury: number;
+  treasuryLabel: string;
+  note?: string;
+}
+
+const { title, price, priceLabel, presets, initial, taxRate, treasury, treasuryLabel, note } = Astro.props;
+const MAX = 0.25;
+
+function calc(pretax: number) {
+  const after = pretax * (1 - taxRate);
+  const y = after / price;
+  return { after, y, gap: y - treasury, payback: price / after };
+}
+
+const r = calc(presets[initial].pretax);
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const bn = (v: number) => `US$${v.toFixed(2)}bn`;
+const w = (v: number) => `${Math.max(0, Math.min(v / MAX, 1)) * 100}%`;
+const verdictText = (gap: number) =>
+  gap >= 0
+    ? `Earns ${(gap * 100).toFixed(1)} percentage points more than Treasuries`
+    : `Earns ${(-gap * 100).toFixed(1)} percentage points less than Treasuries`;
+---
+
+<figure
+  class="tool ey"
+  data-ey={JSON.stringify({ price, taxRate, treasury, max: MAX })}
+>
+  <div class="tool-head">
+    <p class="tool-kicker">Buffett’s yield test</p>
+    <p class="tool-title">{title}</p>
+  </div>
+  <p class="tool-intro">
+    Berkshire paid <strong>US${price}bn</strong> ({priceLabel}). Choose a level of OxyChem’s annual pre-tax earnings;
+    the tool deducts tax at {Math.round(taxRate * 100)}% and compares what is left, as a yield on the price, with
+    the return Berkshire could have earned risk-free in U.S. Treasuries.
+  </p>
+
+  <div class="seg-ctrl presets" role="group" aria-label="Earnings presets">
+    {
+      presets.map((p, i) => (
+        <button type="button" data-pretax={p.pretax} aria-pressed={i === initial ? 'true' : 'false'}>
+          {p.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="grid">
+    <div class="controls">
+      <div class="slider">
+        <div class="slider-top">
+          <label for="ey-pretax">Annual pre-tax earnings</label>
+          <output data-out="pretax">{bn(presets[initial].pretax)}</output>
+        </div>
+        <input
+          id="ey-pretax"
+          type="range"
+          data-in="pretax"
+          min="0.3"
+          max="2.8"
+          step="0.01"
+          value={presets[initial].pretax}
+        />
+        <span class="slider-hint">OxyChem has earned between about US$0.8bn and US$2.5bn a year since 2021</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <p class="stat-v" data-r="after">{bn(r.after)}</p>
+          <p class="stat-l">After-tax earnings</p>
+        </div>
+        <div class="stat">
+          <p class="stat-v" data-r="payback">{r.payback.toFixed(1)} yrs</p>
+          <p class="stat-l">To earn back the price at this level</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="results" aria-live="polite">
+      <div class="bars">
+        <div class="row">
+          <span class="row-l">OxyChem earnings yield</span>
+          <span class="track"><span class="fill own" data-r="ownBar" style={`width:${w(r.y)}`}></span></span>
+          <span class="row-v num" data-r="yield">{pct(r.y)}</span>
+        </div>
+        <div class="row">
+          <span class="row-l">{treasuryLabel}</span>
+          <span class="track"><span class="fill tsy" style={`width:${w(treasury)}`}></span></span>
+          <span class="row-v num">{pct(treasury)}</span>
+        </div>
+        <div class="axis num" aria-hidden="true">
+          <span>0%</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span><span>25%</span>
+        </div>
+      </div>
+      <p class:list={['hint', { below: r.gap < 0 }]} data-r="hint">{verdictText(r.gap)}</p>
+    </div>
+  </div>
+  {note && <figcaption class="tool-note" set:html={note} />}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ey]').forEach((root) => {
+    const d = JSON.parse(root.dataset.ey!) as { price: number; taxRate: number; treasury: number; max: number };
+    const input = root.querySelector<HTMLInputElement>('[data-in="pretax"]')!;
+    const el = (sel: string) => root.querySelector<HTMLElement>(sel)!;
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-pretax]');
+    const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+    const bn = (v: number) => `US$${v.toFixed(2)}bn`;
+    const w = (v: number) => `${Math.max(0, Math.min(v / d.max, 1)) * 100}%`;
+
+    const update = () => {
+      const pretax = Number(input.value);
+      const after = pretax * (1 - d.taxRate);
+      const y = after / d.price;
+      const gap = y - d.treasury;
+      el('[data-out="pretax"]').textContent = bn(pretax);
+      el('[data-r="after"]').textContent = bn(after);
+      el('[data-r="payback"]').textContent = `${(d.price / after).toFixed(1)} yrs`;
+      el('[data-r="yield"]').textContent = pct(y);
+      el('[data-r="ownBar"]').style.width = w(y);
+      const hint = el('[data-r="hint"]');
+      hint.textContent =
+        gap >= 0
+          ? `Earns ${(gap * 100).toFixed(1)} percentage points more than Treasuries`
+          : `Earns ${(-gap * 100).toFixed(1)} percentage points less than Treasuries`;
+      hint.classList.toggle('below', gap < 0);
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pretax) === pretax)));
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        input.value = b.dataset.pretax!;
+        update();
+      }),
+    );
+    input.addEventListener('input', update);
+  });
+</script>
+
+<style>
+  .presets {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin-top: var(--space-4);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 44rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-7);
+    }
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .bars {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'l v'
+      't t';
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+  }
+
+  .row-l {
+    grid-area: l;
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+
+  .row-v {
+    grid-area: v;
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .track {
+    grid-area: t;
+    display: block;
+    height: 1.1rem;
+    background: var(--paper-2);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .own {
+    background: var(--series-1);
+  }
+
+  .tsy {
+    background: var(--series-neutral);
+  }
+
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--step--2);
+    color: var(--ink-3);
+    border-top: 1px solid var(--rule);
+    padding-top: var(--space-1);
+  }
+
+  .hint {
+    margin-top: var(--space-5);
+    font-size: var(--step--1);
+    font-weight: 600;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--accent);
+  }
+
+  .hint.below {
+    border-left-color: var(--ink-3);
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .fill {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

@@ -101,7 +101,13 @@ const investors = defineCollection({
     founded: z.string(),
     headquarters: z.string(),
     ticker: z.string().optional(),
-    aum: z.object({ value: z.string(), asOf: z.string(), sourceId: z.string() }),
+    aum: z.object({
+      /** What the headline figure measures; asset managers report AUM, others may not. */
+      label: z.string().default('Assets under management'),
+      value: z.string(),
+      asOf: z.string(),
+      sourceId: z.string(),
+    }),
     summary: z.string(),
   }),
 });

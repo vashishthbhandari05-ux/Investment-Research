@@ -1,0 +1,15 @@
+{
+  "name": "Berkshire Hathaway",
+  "legalName": "Berkshire Hathaway Inc.",
+  "type": "publicly listed conglomerate",
+  "founded": "1839 (as a textile business; controlled by Warren Buffett since 1965)",
+  "headquarters": "Omaha, Nebraska",
+  "ticker": "NYSE: BRK.A, BRK.B",
+  "aum": {
+    "label": "Cash and short-term U.S. Treasury bills",
+    "value": "about US$381.6 billion",
+    "asOf": "30 September 2025",
+    "sourceId": "ii-cash"
+  },
+  "summary": "Berkshire owns insurance businesses, the BNSF railway, Berkshire Hathaway Energy and dozens of manufacturing, service and retail companies outright, alongside a large portfolio of listed shares. It normally buys whole businesses to keep indefinitely, pays in cash, and leaves existing management in place. Warren Buffett handed over as chief executive to Greg Abel at the end of 2025 and remains chairman."
+}

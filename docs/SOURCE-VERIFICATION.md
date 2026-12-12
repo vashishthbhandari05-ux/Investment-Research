@@ -47,3 +47,46 @@ Also re-check before publishing:
 
 Assumptions in the returns model (labelled on the page as the author’s): 9% required return,
 1.25% management fee in the fee tool, and the bear/base/bull growth rates and end multiples.
+
+---
+
+## Berkshire Hathaway–OxyChem
+
+File: `src/content/case-studies/berkshire-hathaway-oxychem.mdx`
+
+Drafted under the same restriction: source websites could not be opened directly, so every
+fact below was cross-checked across search results only.
+
+| Source id | What to confirm |
+| --- | --- |
+| `brk-announce` | US$9.7bn in cash; agreement dated 1 Oct 2025; scope includes 50% of Ingleside Ethylene LLC; purchase-price adjustments. |
+| `oxy-announce` | US$6.5bn of proceeds for debt reduction; target of principal debt below US$15bn. |
+| `oxy-10q-q3-2025` | That an Occidental subsidiary retains the legacy environmental liabilities (and tort claims, if stated). |
+| `brk-complete` | Completion on 2 Jan 2026; Wade Alleman continues as CEO. |
+| `oxy-8k-close` | Closing for US$9.7bn in cash, subject to adjustments. |
+| `buffett-2007` | **Exact wording of the quotation** (“A truly great business must have an enduring ‘moat’ that protects excellent returns on invested capital.”); the great / good / gruesome grouping; See’s Candies and airlines examples. Letter date (currently 29 Feb 2008). |
+| `brk-ar-2025` | Abel’s description of OxyChem. The text paraphrases him; if you want a direct quote, copy it exactly. Consider linking to berkshirehathaway.com instead of annualreports.com. |
+| `ii-cash` | US$381.6bn (some outlets say US$381.7bn) at 30 Sep 2025; article date. |
+| `nasdaq-stake` | **Title is inferred from the URL**; confirm it, the date, and the 28.2% stake. |
+| `brk-10q-2020` | US$10bn of Occidental preferred, 8% dividend, redeemable from 2029 at 105%; that it was bought in 2019. |
+| `lubrizol-8k`, `cnn-lubrizol` | US$135 per share; about US$9.7bn including about US$0.7bn net debt. |
+| `oxy-q4-2021` | 2021 OxyChem pre-tax earnings “over US$1.5 billion”; exact release date (currently 24 Feb 2022). |
+| `oxy-q4-2022` | Record 2022 pre-tax earnings of US$2.5bn; exact date (currently “Feb. 2023”). |
+| `oxy-ars-2023` | 2023 pre-tax earnings “over US$1.5 billion”; 2023 OxyChem capex of US$535m (this may be in the 10-K rather than the annual report; change the citation if so). |
+| `oxy-q1-2024` … `oxy-q4-2024` | Quarterly pre-tax income of US$254m, US$296m, US$304m and US$270m. If the 2024 Form 10-K gives a full-year segment figure, use it instead of the sum. |
+| `oxy-q1-2025` … `oxy-q3-2025` | Quarterly pre-tax income of US$185m, US$213m and US$197m (Q1 is the **unadjusted** figure; adjusted was US$215m). |
+| `oxy-q4-2025` | That OxyChem is reported as a discontinued operation with no Q4 segment figure. The 2025 Form 10-K’s discontinued-operations note may give a full-year 2025 figure; if so, replace the nine-month number in Figure 1. |
+| `morningstar` | Just over 8× 2025 and about 7× 2026 expected EBITDA; “in line with peers”; author name. |
+| `oxychem-facts` | Largest merchant marketer of chlorine, second-largest of caustic soda; document date (currently “2024”, **uncertain**). |
+| `ogj-ingleside` | 50/50 JV with Mexichem; ethylene used for VCM; date (currently “2013”). |
+| `tk-nucera` | Battleground diaphragm-to-membrane conversion; completion expected 2026; date (currently “May 2023”). |
+| `epa-asbestos` | Release date (18 Mar 2024); eight plants still using diaphragms; phase-out periods. |
+| `olin-q4-2025` | Exact date and publisher of the transcript; the statements on pricing, energy costs, Asian exports and closures. |
+| `argus-orbia` | Date (currently “2023”, **uncertain**); ~1m t/yr; wholly owned by Orbia; target of 2028. |
+| `briefing-ust` | 10-year Treasury at about 4.17% on 31 Dec 2025. |
+| `fred-3m` | 2025 average three-month Treasury yield of about 4.21%. |
+
+Assumptions in the Berkshire analysis (labelled on the page as the author’s): 21% tax rate,
+7% required return, the 2025 starting earnings (nine-month figure annualised), and the
+bear/base/bull growth rates and end multiples. The switching-cost score in the moat scorecard
+is an inference, not a company disclosure.

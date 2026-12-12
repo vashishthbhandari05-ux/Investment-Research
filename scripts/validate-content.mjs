@@ -33,6 +33,8 @@ function citedIds(body) {
   const ids = [];
   // <Cite id="x" />
   for (const m of body.matchAll(/<Cite\s+id="([^"]+)"/g)) ids.push(m[1]);
+  // <Quote ... cite="x">
+  for (const m of body.matchAll(/<Quote\b[^>]*\scite="([^"]+)"/g)) ids.push(m[1]);
   // <Cite id={["x", "y"]} />  and  cite: ['x', 'y'] / cite: 'x' inside component props
   for (const m of body.matchAll(/(?:<Cite\s+id=\{|cite:\s*)(\[[^\]]*\]|'[^']*'|"[^"]*")/g)) {
     for (const q of m[1].matchAll(/['"]([^'"]+)['"]/g)) ids.push(q[1]);

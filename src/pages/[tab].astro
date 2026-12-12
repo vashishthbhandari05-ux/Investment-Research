@@ -8,10 +8,12 @@ import Cite from '../components/Cite.astro';
 import CiteThisPage from '../components/CiteThisPage.astro';
 import ColumnChart from '../components/ColumnChart.astro';
 import FactSheet from '../components/FactSheet.astro';
+import EarningsYieldTool from '../components/EarningsYieldTool.astro';
 import FeeCalculator from '../components/FeeCalculator.astro';
 import KeyFigures from '../components/KeyFigures.astro';
 import MoatScorecard from '../components/MoatScorecard.astro';
 import ReturnsCalculator from '../components/ReturnsCalculator.astro';
+import Quote from '../components/Quote.astro';
 import RiskMatrix from '../components/RiskMatrix.astro';
 import StackedBar from '../components/StackedBar.astro';
 import TableOfContents from '../components/TableOfContents.astro';
@@ -123,7 +125,7 @@ const investor = study?.investor;
               <p>
                 <strong>{investor.legalName}</strong> — {investor.type}, founded {investor.founded}, headquartered in{' '}
                 {investor.headquarters}
-                {investor.ticker && ` (${investor.ticker})`}. Assets under management:{' '}
+                {investor.ticker && ` (${investor.ticker})`}. {investor.aum.label}:{' '}
                 <strong>{investor.aum.value}</strong> ({investor.aum.asOf}){' '}
                 <Fragment set:html={citationHtml(data.sources, [investor.aum.sourceId])} />. {investor.summary}
               </p>
@@ -143,6 +145,8 @@ const investor = study?.investor;
                   MoatScorecard,
                   ReturnsCalculator,
                   FeeCalculator,
+                  EarningsYieldTool,
+                  Quote,
                   Verdict,
                 }}
               />
