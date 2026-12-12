@@ -41,7 +41,13 @@ export const TABS = [
     theme: 'Buying a whole chemicals business to own indefinitely',
     study: 'berkshire-hathaway-oxychem',
   },
-  { slug: 'blackstone', investor: 'Blackstone', target: 'AirTrunk', theme: 'Data centres for cloud and AI demand' },
+  {
+    slug: 'blackstone',
+    investor: 'Blackstone',
+    target: 'AirTrunk',
+    theme: 'Data centres for cloud and AI demand',
+    study: 'blackstone-airtrunk',
+  },
   { slug: 'kkr', investor: 'KKR', target: 'FiberCop', theme: 'Italy’s national fixed-line network' },
   { slug: 'apollo', investor: 'Apollo', target: 'Intel Fab 34 joint venture', theme: 'Financing a semiconductor factory' },
 ] as const satisfies readonly { slug: string; investor: string; target: string; theme: string; study?: string }[];

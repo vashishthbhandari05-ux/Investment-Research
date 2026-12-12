@@ -25,6 +25,8 @@ interface Props {
   yearsRange?: [number, number];
   multipleRange?: [number, number];
   multipleLabel?: string;
+  /** Currency prefix for amounts, e.g. 'US$' or 'A$'. */
+  currency?: string;
   note?: string;
 }
 
@@ -41,6 +43,7 @@ const {
   yearsRange = [5, 15],
   multipleRange = [8, 40],
   multipleLabel = 'Value at end ÷ final-year earnings',
+  currency = 'US$',
   note,
 } = Astro.props;
 
@@ -51,7 +54,7 @@ const scaleMax = Math.max(price, r.total);
 const IRR_MIN = -0.05;
 const IRR_MAX = 0.25;
 const pos = (v: number) => `${Math.max(0, Math.min(100, ((v - IRR_MIN) / (IRR_MAX - IRR_MIN)) * 100))}%`;
-const config = JSON.stringify({ price, earnings, hurdle, scenarios });
+const config = JSON.stringify({ price, earnings, hurdle, scenarios, currency });
 ---
 
 <figure class="tool returns" data-returns={config}>
@@ -65,7 +68,7 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios });
   </div>
   <h3 class="tool-title">{title}</h3>
   <p class="tool-intro">
-    Price paid: <strong>{fmtBn(price)}</strong> ({priceLabel}). Starting earnings: <strong>{fmtBn(earnings)}</strong> a
+    Price paid: <strong>{fmtBn(price, currency)}</strong> ({priceLabel}). Starting earnings: <strong>{fmtBn(earnings, currency)}</strong> a
     year ({earningsLabel}). Choose a scenario or move the sliders.
   </p>
 
@@ -148,7 +151,7 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios });
           <span class="bar-track">
             <span class="seg-bar paid" data-r="paidBar" style={`width:${(price / scaleMax) * 100}%`}></span>
           </span>
-          <span class="bar-val num" data-r="paid">{fmtBn(price)}</span>
+          <span class="bar-val num" data-r="paid">{fmtBn(price, currency)}</span>
         </div>
         <div class="bar-line">
           <span class="bar-label">Received</span>
@@ -156,11 +159,11 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios });
             <span class="seg-bar earned" data-r="earnedBar" style={`width:${(r.collected / scaleMax) * 100}%`}></span>
             <span class="seg-bar ending" data-r="endBar" style={`width:${(r.endValue / scaleMax) * 100}%`}></span>
           </span>
-          <span class="bar-val num" data-r="total">{fmtBn(r.total)}</span>
+          <span class="bar-val num" data-r="total">{fmtBn(r.total, currency)}</span>
         </div>
         <p class="legend">
-          <span><i class="k earned"></i>Earnings collected: <b data-r="collected">{fmtBn(r.collected)}</b></span>
-          <span><i class="k ending"></i>Value at end: <b data-r="end">{fmtBn(r.endValue)}</b></span>
+          <span><i class="k earned"></i>Earnings collected: <b data-r="collected">{fmtBn(r.collected, currency)}</b></span>
+          <span><i class="k ending"></i>Value at end: <b data-r="end">{fmtBn(r.endValue, currency)}</b></span>
         </p>
       </div>
     </div>
@@ -179,6 +182,7 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios });
       earnings: number;
       hurdle: number;
       scenarios: Record<'bear' | 'base' | 'bull', Scn>;
+      currency: string;
     };
     const input = (k: keyof Scn) => root.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!;
     const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
@@ -205,9 +209,9 @@ const config = JSON.stringify({ price, earnings, hurdle, scenarios });
       res('paidBar').style.width = `${(cfg.price / max) * 100}%`;
       res('earnedBar').style.width = `${(r.collected / max) * 100}%`;
       res('endBar').style.width = `${(r.endValue / max) * 100}%`;
-      res('total').textContent = fmtBn(r.total);
-      res('collected').textContent = fmtBn(r.collected);
-      res('end').textContent = fmtBn(r.endValue);
+      res('total').textContent = fmtBn(r.total, cfg.currency);
+      res('collected').textContent = fmtBn(r.collected, cfg.currency);
+      res('end').textContent = fmtBn(r.endValue, cfg.currency);
       const ok = r.irr >= cfg.hurdle;
       const v = res('verdict');
       v.dataset.ok = ok ? 'yes' : 'no';

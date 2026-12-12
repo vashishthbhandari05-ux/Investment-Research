@@ -90,3 +90,41 @@ Assumptions in the Berkshire analysis (labelled on the page as the author’s): 
 7% required return, the 2025 starting earnings (nine-month figure annualised), and the
 bear/base/bull growth rates and end multiples. The switching-cost score in the moat scorecard
 is an inference, not a company disclosure.
+
+---
+
+## Blackstone–AirTrunk
+
+File: `src/content/case-studies/blackstone-airtrunk.mdx`
+
+Drafted under the same restriction (search results only; no source opened directly).
+
+| Source id | What to confirm |
+| --- | --- |
+| `bx-announce` | Enterprise value “over A$24B”; “largest investment in Asia Pacific”; US$55bn portfolio + over US$70bn pipeline before the deal; US$1tn US + US$1tn non-US data-centre spending estimate; FIRB condition. |
+| `cpp-announce` | 12% interest; 88% bought from MAM and PSP; A$24bn includes capex for committed projects. |
+| `mam-sale` | 5 data centres / 450 MW at entry; 11 sites / over 1.8 GW at sale; contracted capacity up more than 8×; founder’s partial sale. |
+| `mira-2020` | 88% stake; value “more than A$3 billion”; sellers (Goldman Sachs, TSSP, founder); close on 8 Apr 2020. |
+| `airtrunk-complete` | Date (23 Dec 2024) and the founder’s quotation. Consider a cleaner URL than `?p=14902` if the page has one. |
+| `forbes-close` | Exact date and that regulatory approval was received. |
+| `bx-behind` | **Publication date unknown** (currently “2024”); leasing-pipeline statement; land for over 1 GW. |
+| `bbg-loan` | A$5.5bn: A$2bn term loan + A$3.5bn revolver; holding-company level. |
+| `whitecase` | About 21× run-rate EBITDA; “up to 87×” forecast 2024 EBITDA; publication date (currently “2025”). |
+| `mingtiandi-q2` | 800 MW across 11 facilities at acquisition; Singapore REIT about US$1.5bn; date. |
+| `airtrunk-malaysia` | **Date unknown** (currently “2026”); over 700 MW in Malaysia; over 3.3 GW across 22 campuses. |
+| `dcd-jhb2` | US$2.3bn; about 30 lenders; JHB2 over 270 MW; **date** (currently “2025”). |
+| `syd3-loan` | **Secondary site of uncertain reliability.** Replace with AirTrunk’s own release on the A$4.25bn SYD3 financing if possible; A$75bn Australian plan. |
+| `bbg-japan` | About ¥3 trillion; about 900 MW; 4 Dec 2026. |
+| `wmedia-johor` | About US$1bn; KWAP; reported, not confirmed. Check whether a sale was later announced. |
+| `toms-capex` | US$725bn for 2026, up 77% from US$410bn (FT compilation); date. |
+| `dealroom-selloff` | Over US$1tn lost by the 20 largest AI and chip stocks in a week; date. |
+| `aemo-esoo` | About 15 TWh by 2029–30 and 34 TWh by 2035–36 (Step Change); over 40% of projects dropped or regressed. |
+| `aemo-surge` | Over 160 data centres, almost half in Sydney; **date** (currently “2025”). |
+| `bbg-malaysia` | Johor tightening approvals on water, 26 Nov 2025. |
+| `cw-cost` | US$7.9m–US$19.2m per MW; Japan highest (+20.9%); 10% average rise in 2025. |
+| `bx-q3-2026` | Total AUM about US$1.37tn at 30 Sep 2026 (figure taken from press coverage of the release). |
+
+Assumptions in the Blackstone analysis (labelled on the page as the author’s): starting EBITDA of
+A$1.15bn (A$24bn ÷ 21), 12% required return, seven-year hold, bear/base/bull growth and end
+multiples, and the 10% EBITDA yield on cost in the build-out tool. The 2020→2024 “8×” compares
+two lower bounds and includes committed capex in 2024.

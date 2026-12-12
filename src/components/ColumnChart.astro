@@ -45,7 +45,8 @@ const top = Math.max(...data.map((d) => d.value));
       ))
     }
   </div>
-  <table class="visually-hidden">
+  <div class="visually-hidden">
+  <table>
     <caption>{title}</caption>
     <thead>
       <tr><th scope="col">Item</th><th scope="col">{valueHeader}</th></tr>
@@ -61,6 +62,7 @@ const top = Math.max(...data.map((d) => d.value));
       }
     </tbody>
   </table>
+  </div>
   {caption && <figcaption set:html={caption} />}
 </figure>
 
