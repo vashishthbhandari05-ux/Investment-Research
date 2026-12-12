@@ -177,3 +177,39 @@ and end multiples; in the line-loss tool, revenue of about €23 per line per mo
 revenue being profit. The “≈ 2.45bn” plan figure in Figure 5 is reported EBITDA plus the €449m gap,
 which was itself a forecast made early in 2025. “About 700,000 lines lost” compares 14.1m (June 2025,
 press report) with 13.4m (June 2026, company release).
+
+## Apollo–Intel Fab 34
+
+File: `src/content/case-studies/apollo-intel-fab34.mdx`
+
+Drafted under the same restriction (search results only; no source opened directly). **This investment has
+ended:** Intel bought Apollo’s stake back in April 2026, so §4 measures an actual result rather than a forecast.
+The fact sheet shows completion as “Second quarter of 2024” because the exact closing day was not found.
+
+| Source id | What to confirm |
+| --- | --- |
+| `intel-announce` | US$11bn for 49%; Intel 51%, full ownership and operational control; cost-plus-margin wafers; minimum volume commitments after substantial completion; US$18.4bn invested; capital below cost of equity; equity-like rating treatment; NCI income limited in first two years; Intel 4 and Intel 3. |
+| `apollo-announce` | Same terms, from Apollo; that “funds and affiliates” led the investment. |
+| `intel-8k-2024` | “Second SCIP arrangement” wording. |
+| `intel-10q-q2-2024` | Closing in Q2 2024 and **the exact closing date if given**; net proceeds US$11.0bn; VIE consolidation. |
+| `intel-10k-2024` | Liquidated damages from 2026, capped at US$1.1bn. **Check the 10-K year** (found in the 2024 annual report PDF). |
+| `intel-buyback` | 1 Apr 2026; US$14.2bn; Apollo’s US$11.2bn in 2024; cash plus ~US$6.5bn new debt; EPS and credit-profile statement. |
+| `intel-8k-2026` | Completion date (8-K dated 8 Apr 2026); 100% ownership; US$6.5bn bridge loan; termination of ancillary agreements. |
+| `apollo-case` | Title, date (June 2026) and the “below cost of equity” / hybrid-capital description. |
+| `toms-buyback` | US$3bn premium; ~27% gain; Jamshid Ehsani quotation. |
+| `irishtimes-buyback` | That the article describes Intel regaining full ownership of the plant. |
+| `intel-brookfield` | Brookfield 49% of up to US$30bn in Arizona; 23 Aug 2022. |
+| `fortune-aug2024` | Q2 2024 loss of US$1.6bn; ~15,000 job cuts; dividend suspension; **exact article title** (title on the page is a guess from the URL). |
+| `intel-fy2024` | 2024 net loss US$18.8bn vs 2023 profit US$1.7bn. **The URL slug refers to a different release**; find the correct link. |
+| `intel-ceo` | Gelsinger retirement effective 1 Dec 2024. |
+| `sp-downgrade` | BBB+ → BBB in Dec 2024 (one syndicated version says “BB+”, which looks like an error). |
+| `fitch-downgrade` | BBB+ → BBB, negative outlook, Aug 2025. |
+| `npr-govt` | ~9.9% for US$8.9bn, 22 Aug 2025. |
+| `intel-q3-2026` | Q3 2026 revenue US$16.5bn, up 21%. |
+| `intel-notes-2024` | 5.150% notes due 2034 yielding ~5.188%; 15 Feb 2024. |
+| `apollo-q3-2026` | AUM about US$1.07tn at 30 Sep 2026. |
+
+Assumptions in the Apollo analysis (labelled on the page as the author’s): a holding period of about 22
+months; interim cash distributions are unknown (default 0%); the comparison borrowing rate of about 5.2%
+(Intel’s February 2024 ten-year bond yield). The Q3 2025 revenue of about US$13.6bn in Figure 4 is derived
+from the reported 21% increase. The “protection scorecard” replaces the moat scorecard for this deal.

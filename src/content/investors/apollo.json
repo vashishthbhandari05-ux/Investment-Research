@@ -1,0 +1,14 @@
+{
+  "name": "Apollo",
+  "legalName": "Apollo Global Management, Inc.",
+  "type": "publicly listed alternative asset manager",
+  "founded": "1990",
+  "headquarters": "New York",
+  "ticker": "NYSE: APO",
+  "aum": {
+    "value": "about US$1.07 trillion",
+    "asOf": "30 September 2026",
+    "sourceId": "apollo-q3-2026"
+  },
+  "summary": "Apollo began as a buyout firm and is now best known for private credit and for its retirement-services business, Athene. It increasingly provides large companies with tailored financing that sits between ordinary debt and equity, of which the Intel joint venture is one of the largest examples."
+}

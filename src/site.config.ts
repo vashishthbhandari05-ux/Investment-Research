@@ -55,7 +55,13 @@ export const TABS = [
     theme: 'Italy’s national fixed-line network',
     study: 'kkr-fibercop',
   },
-  { slug: 'apollo', investor: 'Apollo', target: 'Intel Fab 34 joint venture', theme: 'Financing a semiconductor factory' },
+  {
+    slug: 'apollo',
+    investor: 'Apollo',
+    target: 'Intel Fab 34 joint venture',
+    theme: 'Financing a semiconductor factory',
+    study: 'apollo-intel-fab34',
+  },
 ] as const satisfies readonly { slug: string; investor: string; target: string; theme: string; study?: string }[];
 
 export type Tab = (typeof TABS)[number];

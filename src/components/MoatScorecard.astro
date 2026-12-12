@@ -13,11 +13,16 @@ interface Props {
   title: string;
   factors: Factor[];
   caption?: string;
+  /** Noun for the band label, e.g. 'moat' (default) or 'protection'. */
+  noun?: string;
 }
 
-const { title, factors, caption } = Astro.props;
+const { title, factors, caption, noun = 'moat' } = Astro.props;
 const avg = factors.reduce((s, f) => s + f.score, 0) / factors.length;
-const band = avg >= 4 ? 'Wide moat' : avg >= 3 ? 'Moderate moat' : avg >= 2 ? 'Narrow moat' : 'No clear moat';
+const band =
+  noun === 'moat'
+    ? avg >= 4 ? 'Wide moat' : avg >= 3 ? 'Moderate moat' : avg >= 2 ? 'Narrow moat' : 'No clear moat'
+    : `${avg >= 4 ? 'Strong' : avg >= 3 ? 'Moderate' : avg >= 2 ? 'Limited' : 'Weak'} ${noun}`;
 ---
 
 <figure class="figure moat" data-reveal>

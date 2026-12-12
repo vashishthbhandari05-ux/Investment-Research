@@ -58,6 +58,8 @@ const caseStudies = defineCollection({
       type: z.enum(TRANSACTION_TYPES),
       announced: z.coerce.date(),
       completed: z.coerce.date().optional(),
+      /** Shown instead of a date when only the period of completion is known. */
+      completedNote: z.string().optional(),
       status: z.enum(['Completed', 'Pending', 'Terminated']),
       stake: z.string(),
       consideration: z.string(),
