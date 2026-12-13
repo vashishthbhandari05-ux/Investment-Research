@@ -17,42 +17,12 @@ import { url } from '../lib/url';
         <dd>{AUTHOR.name}</dd>
       </div>
       <div>
-        <dt>School</dt>
-        <dd>{AUTHOR.school}</dd>
-      </div>
-      <div>
         <dt>Year</dt>
         <dd>{AUTHOR.level}</dd>
       </div>
       <div>
-        <dt>Intended course</dt>
-        <dd>{AUTHOR.intendedCourse}</dd>
-      </div>
-      <div>
         <dt>Contact</dt>
-        <dd>{AUTHOR.email}</dd>
-      </div>
-      <div>
-        <dt>Elsewhere</dt>
-        <dd>
-          <ul>
-            {
-              AUTHOR.links.map((l) => (
-                <li>
-                  {l.href.startsWith('[') ? (
-                    <span>
-                      {l.label} {l.href}
-                    </span>
-                  ) : (
-                    <a href={l.href} rel="me noopener">
-                      {l.label}
-                    </a>
-                  )}
-                </li>
-              ))
-            }
-          </ul>
-        </dd>
+        <dd><a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a></dd>
       </div>
     </dl>
 
@@ -137,12 +107,6 @@ import { url } from '../lib/url';
     margin: var(--space-1) 0 0;
     font-weight: 500;
     overflow-wrap: anywhere;
-  }
-
-  .profile ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
   }
 
   .content :global(h2) {
