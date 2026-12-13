@@ -1,9 +1,9 @@
 # Institutional Investment Research
 
-An independent research portfolio analysing major recent investments and acquisitions by large
-institutional investors (BlackRock, Blackstone, KKR, Apollo, Berkshire Hathaway and others).
-Each case study follows the same twelve-point analytical framework and cites its sources in MLA
-(8th edition).
+An independent research portfolio analysing five major investments by large institutional
+investors (BlackRock, Blackstone, KKR, Apollo and Berkshire Hathaway), one per tab. Each tab
+answers the same six questions (Snapshot, Competitive advantage, Viability, Expected returns,
+Risks, Verdict) with charts and interactive tools, and cites its sources in MLA (8th edition).
 
 Built with [Astro](https://astro.build) as a static site and deployed to GitHub Pages.
 
@@ -40,17 +40,21 @@ docs/SOURCE-VERIFICATION.md    Checklist of sources to confirm before sharing
 
 1. Create `src/content/case-studies/<slug>.mdx`. Copy the frontmatter structure of the existing study.
 2. Add the investor to `src/content/investors/` if it is new.
-3. Write the body with these `##` sections, in this order: Business overview, Transaction overview,
-   Investor rationale, Strategic rationale, Investment strategy, Opportunities, Key risks,
-   Independent analysis, Limitations. Works Cited is generated from the `sources` list.
+3. Write the body with these `##` sections, in this order: Snapshot, Competitive advantage,
+   Viability, Expected returns, Risks, Verdict (defined in `src/lib/framework.ts`). The Sources
+   list is generated from the `sources` frontmatter. Set `verdict.rating` to one of Overpaid,
+   Expensive, Fair, Good, Excellent.
 4. Cite with `<Cite id="source-id" />`. Mark the author’s own reasoning with
    `<Callout type="interpretation">…</Callout>`.
 5. Run `npm run build`. The build fails if a section is missing, a citation does not resolve, a
    listed source is never cited, or fewer than three Tier 1 sources are used.
-6. Remove the study from `PLANNED_STUDIES` in `src/site.config.ts`.
+6. Add `study: '<slug>'` to the matching entry in `TABS` in `src/site.config.ts`. The tab then
+   shows the full analysis instead of the “In preparation” outline.
 
-Available components in MDX: `Cite`, `Callout`, `RiskMatrix`, `BarChart`, `StackedBar`,
-`Timeline`, `Assessment`.
+Available components in MDX: `Cite`, `Callout`, `RiskMatrix`, `BarChart`, `ColumnChart`,
+`StackedBar`, `Timeline`, `Assessment`, `MoatScorecard`, `ReturnsCalculator`, `FeeCalculator`.
+The returns model lives in `src/lib/returns.ts`; animations in `src/scripts/motion.ts` (switched
+off automatically for visitors who prefer reduced motion).
 
 ## Personal details
 

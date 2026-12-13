@@ -1,0 +1,264 @@
+---
+/**
+ * Realised-return arithmetic for a completed investment: amount paid, amount
+ * received at exit, months held and an assumed yearly cash distribution give
+ * the investor's annual return (IRR). The same flows are compared with the
+ * interest the company would have paid had it borrowed the money instead.
+ */
+interface Props {
+  title: string;
+  invested: number;
+  received: number;
+  months: number;
+  /** Default yearly distribution, % of the amount invested. */
+  distribution: number;
+  /** Default comparison borrowing rate, %. */
+  bondYield: number;
+  bondLabel: string;
+  note?: string;
+}
+
+const { title, invested, received, months, distribution, bondYield, bondLabel, note } = Astro.props;
+
+function flows(inv: number, rec: number, m: number, d: number): [number, number][] {
+  // Cash distributions are paid at each full year-end, and pro rata at exit.
+  const T = m / 12;
+  const out: [number, number][] = [[0, -inv]];
+  for (let t = 1; t < Math.ceil(T); t++) out.push([t, inv * (d / 100)]);
+  out.push([T, rec + inv * (d / 100) * (T - Math.ceil(T) + 1)]);
+  return out;
+}
+
+function irr(f: [number, number][]) {
+  const npv = (r: number) => f.reduce((s, [t, c]) => s + c / Math.pow(1 + r, t), 0);
+  let lo = -0.9;
+  let hi = 2;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (npv(lo) * npv(mid) <= 0) hi = mid;
+    else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function calc(inv: number, rec: number, m: number, d: number, y: number) {
+  const f = flows(inv, rec, m, d);
+  const cash = f.slice(1).reduce((s, [, c]) => s + c, 0);
+  const gain = cash - inv;
+  const interest = inv * (Math.pow(1 + y / 100, m / 12) - 1);
+  return { r: irr(f), gain, interest, extra: gain - interest, moic: cash / inv };
+}
+
+const c = calc(invested, received, months, distribution, bondYield);
+const bn = (v: number) => `${v < 0 ? '−' : ''}US$${Math.abs(v).toFixed(1)}bn`;
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const max = Math.max(c.r * 100, bondYield);
+const w = (v: number) => `${(Math.max(v, 0) / max) * 100}%`;
+---
+
+<figure class="tool realised" data-realised={JSON.stringify({ invested, received, months })}>
+  <div class="tool-head">
+    <p class="tool-kicker">Realised return tool</p>
+    <p class="tool-title">{title}</p>
+  </div>
+  <p class="tool-intro">
+    Apollo paid <strong>{bn(invested)}</strong> in June 2024 and received <strong>{bn(received)}</strong> when Intel
+    bought the stake back about {months} months later. Any cash paid to Apollo in between was not disclosed, so
+    choose an amount. Then compare what Apollo earned with what Intel would have paid simply to borrow the money.
+  </p>
+
+  <div class="grid">
+    <div class="controls">
+      <div class="slider">
+        <div class="slider-top">
+          <label for="rr-dist">Cash paid to Apollo each year, % of amount invested</label>
+          <output data-out="dist">{distribution}%</output>
+        </div>
+        <input id="rr-dist" type="range" data-in="dist" min="0" max="8" step="0.5" value={distribution} />
+        <span class="slider-hint">Unknown. Intel expected Apollo’s share of profit to be limited in the first two years</span>
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="rr-bond">Intel’s cost of borrowing instead</label>
+          <output data-out="bond">{bondYield.toFixed(1)}%</output>
+        </div>
+        <input id="rr-bond" type="range" data-in="bond" min="3" max="9" step="0.1" value={bondYield} />
+        <span class="slider-hint">{bondLabel}</span>
+      </div>
+    </div>
+
+    <div class="results" aria-live="polite">
+      <div class="stats">
+        <div class="stat">
+          <p class="stat-v" data-r="irr">{pct(c.r)}</p>
+          <p class="stat-l">Apollo’s annual return (IRR)</p>
+        </div>
+        <div class="stat">
+          <p class="stat-v" data-r="gain">{bn(c.gain)}</p>
+          <p class="stat-l">Apollo’s profit</p>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="row">
+          <span class="row-l">Apollo’s annual return</span>
+          <span class="track"><span class="fill apo" data-r="apoBar" style={`width:${w(c.r * 100)}`}></span></span>
+          <span class="row-v num" data-r="irr2">{pct(c.r)}</span>
+        </div>
+        <div class="row">
+          <span class="row-l">Intel’s cost of borrowing</span>
+          <span class="track"><span class="fill ref" data-r="bondBar" style={`width:${w(bondYield)}`}></span></span>
+          <span class="row-v num" data-r="bond2">{bondYield.toFixed(1)}%</span>
+        </div>
+      </div>
+      <p class="hint" data-r="hint">
+        Compared with borrowing, the structure cost Intel about {bn(c.extra)} more over the period.
+      </p>
+    </div>
+  </div>
+  {note && <figcaption class="tool-note" set:html={note} />}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-realised]').forEach((root) => {
+    const cfg = JSON.parse(root.dataset.realised!) as { invested: number; received: number; months: number };
+    const val = (k: string) => Number(root.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!.value);
+    const el = (sel: string) => root.querySelector<HTMLElement>(sel)!;
+    const bn = (v: number) => `${v < 0 ? '−' : ''}US$${Math.abs(v).toFixed(1)}bn`;
+    const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+
+    const update = () => {
+      const d = val('dist');
+      const y = val('bond');
+      const { invested: inv, received: rec, months: m } = cfg;
+      const T = m / 12;
+      const f: [number, number][] = [[0, -inv]];
+      for (let t = 1; t < Math.ceil(T); t++) f.push([t, inv * (d / 100)]);
+      f.push([T, rec + inv * (d / 100) * (T - Math.ceil(T) + 1)]);
+      const npv = (r: number) => f.reduce((s, [t, c]) => s + c / Math.pow(1 + r, t), 0);
+      let lo = -0.9;
+      let hi = 2;
+      for (let i = 0; i < 200; i++) {
+        const mid = (lo + hi) / 2;
+        if (npv(lo) * npv(mid) <= 0) hi = mid;
+        else lo = mid;
+      }
+      const r = (lo + hi) / 2;
+      const gain = f.slice(1).reduce((s, [, c]) => s + c, 0) - inv;
+      const extra = gain - inv * (Math.pow(1 + y / 100, T) - 1);
+      const max = Math.max(r * 100, y);
+      el('[data-out="dist"]').textContent = `${d}%`;
+      el('[data-out="bond"]').textContent = `${y.toFixed(1)}%`;
+      el('[data-r="irr"]').textContent = pct(r);
+      el('[data-r="irr2"]').textContent = pct(r);
+      el('[data-r="gain"]').textContent = bn(gain);
+      el('[data-r="bond2"]').textContent = `${y.toFixed(1)}%`;
+      el('[data-r="apoBar"]').style.width = `${(Math.max(r * 100, 0) / max) * 100}%`;
+      el('[data-r="bondBar"]').style.width = `${(y / max) * 100}%`;
+      el('[data-r="hint"]').textContent = `Compared with borrowing, the structure cost Intel about ${bn(extra)} more over the period.`;
+    };
+    root.querySelectorAll('input').forEach((i) => i.addEventListener('input', update));
+  });
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 44rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-7);
+    }
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .bars {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'l v'
+      't t';
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+  }
+
+  .row-l {
+    grid-area: l;
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+
+  .row-v {
+    grid-area: v;
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .track {
+    grid-area: t;
+    display: block;
+    height: 1.1rem;
+    background: var(--paper-2);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .apo {
+    background: var(--series-1);
+  }
+
+  .ref {
+    background: var(--series-neutral);
+  }
+
+  .hint {
+    margin-top: var(--space-5);
+    font-size: var(--step--1);
+    font-weight: 600;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--accent);
+  }
+
+  .hint.below {
+    border-left-color: var(--ink-3);
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .fill {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

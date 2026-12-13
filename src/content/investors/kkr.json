@@ -1,0 +1,14 @@
+{
+  "name": "KKR",
+  "legalName": "KKR & Co. Inc.",
+  "type": "publicly listed global investment firm",
+  "founded": "1976",
+  "headquarters": "New York",
+  "ticker": "NYSE: KKR",
+  "aum": {
+    "value": "about US$804 billion",
+    "asOf": "30 September 2026",
+    "sourceId": "kkr-q3-2026"
+  },
+  "summary": "KKR pioneered the leveraged buyout in the 1970s and now invests through private equity, infrastructure, real estate, credit and insurance. Its infrastructure business has made fibre and telecom networks a central theme, and KKR had owned 37.5% of FiberCop since 2021 before buying the whole network in 2024."
+}

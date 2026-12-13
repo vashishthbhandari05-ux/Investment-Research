@@ -81,3 +81,7 @@ export const RISK_SCALE = {
   2: 'Moderate',
   3: 'High',
 } as const;
+
+/** Five-point scale for the overall verdict on each investment. */
+export const VERDICT_SCALE = ['Overpaid', 'Expensive', 'Fair', 'Good', 'Excellent'] as const;
+export type VerdictRating = (typeof VERDICT_SCALE)[number];

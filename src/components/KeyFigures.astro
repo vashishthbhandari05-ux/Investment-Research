@@ -10,11 +10,11 @@ interface Props {
 const { figures, sources } = Astro.props;
 ---
 
-<div class="key-figures" role="list" aria-label="Key figures">
+<div class="key-figures" role="list" aria-label="Key figures" data-reveal>
   {
     figures.map((f) => (
       <div class="figure-item" role="listitem">
-        <p class="v num">{f.value}</p>
+        <p class="v num" data-countup>{f.value}</p>
         <p class="label">
           {f.label}
           {f.source && <span class="src" set:html={citationHtml(sources, [f.source])} />}

@@ -1,0 +1,149 @@
+---
+/**
+ * Vertical column chart for a short time series. Built from HTML elements
+ * with a visually hidden data table for screen readers.
+ */
+interface Column {
+  label: string;
+  sub?: string;
+  value: number;
+  display?: string;
+  emphasis?: boolean;
+}
+
+interface Props {
+  title: string;
+  data: Column[];
+  unit?: string;
+  caption?: string;
+  valueHeader?: string;
+}
+
+const { title, data, unit = '', caption, valueHeader = 'Value' } = Astro.props;
+const top = Math.max(...data.map((d) => d.value));
+---
+
+<figure class="figure columns">
+  <p class="figure-title" aria-hidden="true">{title}</p>
+  <div class="plot" aria-hidden="true">
+    {
+      data.map((d) => (
+        <div class:list={['col', { emphasis: d.emphasis }]}>
+          <span class="col-val num">{d.display ?? `${d.value}${unit}`}</span>
+          <span class="col-bar grow-y" style={`height:calc((100% - 1.8rem) * ${(d.value / top).toFixed(4)})`} />
+        </div>
+      ))
+    }
+  </div>
+  <div class="axis" aria-hidden="true">
+    {
+      data.map((d) => (
+        <span class:list={['col-label', { emphasis: d.emphasis }]}>
+          {d.label}
+          {d.sub && <span class="col-sub">{d.sub}</span>}
+        </span>
+      ))
+    }
+  </div>
+  <div class="visually-hidden">
+  <table>
+    <caption>{title}</caption>
+    <thead>
+      <tr><th scope="col">Item</th><th scope="col">{valueHeader}</th></tr>
+    </thead>
+    <tbody>
+      {
+        data.map((d) => (
+          <tr>
+            <th scope="row">{d.label}{d.sub ? ` (${d.sub})` : ''}</th>
+            <td>{d.display ?? `${d.value}${unit}`}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  </div>
+  {caption && <figcaption set:html={caption} />}
+</figure>
+
+<style>
+  .columns {
+    font-family: var(--font-sans);
+  }
+
+  .plot,
+  .axis {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 40rem) {
+    .plot,
+    .axis {
+      gap: var(--space-5);
+    }
+  }
+
+  .plot {
+    height: 13rem;
+    align-items: end;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .col-val {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink);
+    padding-bottom: var(--space-1);
+    white-space: nowrap;
+  }
+
+  .col-bar {
+    display: block;
+    width: min(100%, 3.5rem);
+    background: var(--series-3);
+  }
+
+  .emphasis .col-bar {
+    background: var(--series-1);
+  }
+
+  .axis {
+    padding-top: var(--space-2);
+  }
+
+  .col-label {
+    text-align: center;
+    font-size: var(--step--2);
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+
+  .col-label.emphasis {
+    color: var(--ink);
+  }
+
+  .col-sub {
+    display: block;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+
+  @media print {
+    .col-bar {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

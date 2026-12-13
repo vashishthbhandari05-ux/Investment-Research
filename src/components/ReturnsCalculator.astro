@@ -1,0 +1,446 @@
+---
+/**
+ * Interactive scenario model: price paid, earnings collected, value at the
+ * end of the period, annual return (IRR) and money multiple. The base case is
+ * rendered at build time so the figures are readable without JavaScript.
+ */
+import { fmtBn, fmtPct, fmtX, runModel } from '../lib/returns';
+
+interface Scenario {
+  growth: number;
+  years: number;
+  exitMultiple: number;
+}
+
+interface Props {
+  title: string;
+  price: number;
+  priceLabel: string;
+  earnings: number;
+  earningsLabel: string;
+  hurdle: number;
+  hurdleLabel: string;
+  scenarios: { bear: Scenario; base: Scenario; bull: Scenario };
+  growthRange?: [number, number];
+  yearsRange?: [number, number];
+  multipleRange?: [number, number];
+  multipleLabel?: string;
+  /** Currency prefix for amounts, e.g. 'US$' or 'A$'. */
+  currency?: string;
+  /** Share of each year's earnings paid out to the owners (default 1). */
+  payout?: number;
+  note?: string;
+}
+
+const {
+  title,
+  price,
+  priceLabel,
+  earnings,
+  earningsLabel,
+  hurdle,
+  hurdleLabel,
+  scenarios,
+  growthRange = [-0.05, 0.25],
+  yearsRange = [5, 15],
+  multipleRange = [8, 40],
+  multipleLabel = 'Value at end ÷ final-year earnings',
+  currency = 'US$',
+  payout = 1,
+  note,
+} = Astro.props;
+
+const uid = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24);
+const base = scenarios.base;
+const r = runModel({ price, earnings, payout, ...base });
+const scaleMax = Math.max(price, r.total);
+const IRR_MIN = -0.05;
+const IRR_MAX = 0.25;
+const pos = (v: number) => `${Math.max(0, Math.min(100, ((v - IRR_MIN) / (IRR_MAX - IRR_MIN)) * 100))}%`;
+const config = JSON.stringify({ price, earnings, hurdle, scenarios, currency, payout });
+---
+
+<figure class="tool returns" data-returns={config}>
+  <div class="tool-head">
+    <p class="tool-kicker">Returns calculator</p>
+    <div class="seg-ctrl" role="group" aria-label="Scenario">
+      <button type="button" data-scenario="bear" aria-pressed="false">Bear</button>
+      <button type="button" data-scenario="base" aria-pressed="true">Base</button>
+      <button type="button" data-scenario="bull" aria-pressed="false">Bull</button>
+    </div>
+  </div>
+  <h3 class="tool-title">{title}</h3>
+  <p class="tool-intro">
+    Price paid: <strong>{fmtBn(price, currency)}</strong> ({priceLabel}). Starting earnings: <strong>{fmtBn(earnings, currency)}</strong> a
+    year ({earningsLabel}).{payout < 1 && <> Share paid out as cash each year: <strong>{Math.round(payout * 100)}%</strong>.</>} Choose a scenario or move the sliders.
+  </p>
+
+  <div class="grid">
+    <div class="controls">
+      <div class="slider">
+        <div class="slider-top">
+          <label for={`g-${uid}`}>Earnings growth per year</label>
+          <output data-out="growth">{fmtPct(base.growth, 0)}</output>
+        </div>
+        <input
+          id={`g-${uid}`}
+          type="range"
+          data-in="growth"
+          min={growthRange[0] * 100}
+          max={growthRange[1] * 100}
+          step="1"
+          value={base.growth * 100}
+        />
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for={`y-${uid}`}>Years held</label>
+          <output data-out="years">{base.years} years</output>
+        </div>
+        <input
+          id={`y-${uid}`}
+          type="range"
+          data-in="years"
+          min={yearsRange[0]}
+          max={yearsRange[1]}
+          step="1"
+          value={base.years}
+        />
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for={`m-${uid}`}>Valuation multiple at the end</label>
+          <output data-out="exitMultiple">{base.exitMultiple}×</output>
+        </div>
+        <input
+          id={`m-${uid}`}
+          type="range"
+          data-in="exitMultiple"
+          min={multipleRange[0]}
+          max={multipleRange[1]}
+          step="1"
+          value={base.exitMultiple}
+        />
+        <span class="slider-hint">{multipleLabel}</span>
+      </div>
+    </div>
+
+    <div class="results" aria-live="polite">
+      <div class="stats">
+        <div class="stat">
+          <p class="stat-v" data-r="irr">{fmtPct(r.irr)}</p>
+          <p class="stat-l">Annual return (IRR)</p>
+        </div>
+        <div class="stat">
+          <p class="stat-v" data-r="moic">{fmtX(r.moic)}</p>
+          <p class="stat-l">Money multiple</p>
+        </div>
+      </div>
+
+      <div class="irr-scale" aria-hidden="true">
+        <div class="irr-track">
+          <span class="irr-hurdle" style={`left:${pos(hurdle)}`}><span>{fmtPct(hurdle, 0)} hurdle</span></span>
+          <span class="irr-dot" data-r="dot" style={`left:${pos(r.irr)}`}></span>
+        </div>
+        <div class="irr-axis num"><span>−5%</span><span>0%</span><span>10%</span><span>20%</span><span>25%</span></div>
+      </div>
+      <p class="verdict-line" data-r="verdict" data-ok={r.irr >= hurdle ? 'yes' : 'no'}>
+        {r.irr >= hurdle ? 'Clears' : 'Falls short of'} the {fmtPct(hurdle, 0)} required return ({hurdleLabel}).
+      </p>
+
+      <div class="bars">
+        <div class="bar-line">
+          <span class="bar-label">Paid</span>
+          <span class="bar-track">
+            <span class="seg-bar paid" data-r="paidBar" style={`width:${(price / scaleMax) * 100}%`}></span>
+          </span>
+          <span class="bar-val num" data-r="paid">{fmtBn(price, currency)}</span>
+        </div>
+        <div class="bar-line">
+          <span class="bar-label">Received</span>
+          <span class="bar-track">
+            <span class="seg-bar earned" data-r="earnedBar" style={`width:${(r.collected / scaleMax) * 100}%`}></span>
+            <span class="seg-bar ending" data-r="endBar" style={`width:${(r.endValue / scaleMax) * 100}%`}></span>
+          </span>
+          <span class="bar-val num" data-r="total">{fmtBn(r.total, currency)}</span>
+        </div>
+        <p class="legend">
+          <span><i class="k earned"></i>Cash collected: <b data-r="collected">{fmtBn(r.collected, currency)}</b></span>
+          <span><i class="k ending"></i>Value at end: <b data-r="end">{fmtBn(r.endValue, currency)}</b></span>
+        </p>
+      </div>
+    </div>
+  </div>
+  {note && <figcaption class="tool-note" set:html={note} />}
+</figure>
+
+<script>
+  import { fmtBn, fmtPct, fmtX, runModel } from '../lib/returns';
+
+  type Scn = { growth: number; years: number; exitMultiple: number };
+
+  document.querySelectorAll<HTMLElement>('[data-returns]').forEach((root) => {
+    const cfg = JSON.parse(root.dataset.returns!) as {
+      price: number;
+      earnings: number;
+      hurdle: number;
+      scenarios: Record<'bear' | 'base' | 'bull', Scn>;
+      currency: string;
+      payout: number;
+    };
+    const input = (k: keyof Scn) => root.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const res = (k: string) => root.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-scenario]')];
+    const pos = (v: number) => `${Math.max(0, Math.min(100, ((v + 0.05) / 0.3) * 100))}%`;
+
+    const read = (): Scn => ({
+      growth: Number(input('growth').value) / 100,
+      years: Number(input('years').value),
+      exitMultiple: Number(input('exitMultiple').value),
+    });
+
+    const update = () => {
+      const s = read();
+      const r = runModel({ price: cfg.price, earnings: cfg.earnings, payout: cfg.payout, ...s });
+      const max = Math.max(cfg.price, r.total);
+      out('growth').textContent = fmtPct(s.growth, 0);
+      out('years').textContent = `${s.years} years`;
+      out('exitMultiple').textContent = `${s.exitMultiple}×`;
+      res('irr').textContent = fmtPct(r.irr);
+      res('moic').textContent = fmtX(r.moic);
+      res('dot').style.left = pos(r.irr);
+      res('paidBar').style.width = `${(cfg.price / max) * 100}%`;
+      res('earnedBar').style.width = `${(r.collected / max) * 100}%`;
+      res('endBar').style.width = `${(r.endValue / max) * 100}%`;
+      res('total').textContent = fmtBn(r.total, cfg.currency);
+      res('collected').textContent = fmtBn(r.collected, cfg.currency);
+      res('end').textContent = fmtBn(r.endValue, cfg.currency);
+      const ok = r.irr >= cfg.hurdle;
+      const v = res('verdict');
+      v.dataset.ok = ok ? 'yes' : 'no';
+      v.textContent = v.textContent!.replace(/^(Clears|Falls short of)/, ok ? 'Clears' : 'Falls short of');
+    };
+
+    const setPressed = (name: string | null) =>
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scenario === name)));
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const s = cfg.scenarios[b.dataset.scenario as 'bear' | 'base' | 'bull'];
+        input('growth').value = String(Math.round(s.growth * 100));
+        input('years').value = String(s.years);
+        input('exitMultiple').value = String(s.exitMultiple);
+        setPressed(b.dataset.scenario!);
+        update();
+      }),
+    );
+
+    root.querySelectorAll<HTMLInputElement>('[data-in]').forEach((el) =>
+      el.addEventListener('input', () => {
+        setPressed(null);
+        update();
+      }),
+    );
+  });
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 44rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-7);
+    }
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .irr-scale {
+    margin-top: var(--space-6);
+  }
+
+  .irr-track {
+    position: relative;
+    height: 6px;
+    background: linear-gradient(to right, var(--paper-3) 0 16.67%, var(--accent-soft) 16.67% 100%);
+  }
+
+  .irr-hurdle {
+    position: absolute;
+    top: -10px;
+    bottom: -4px;
+    width: 0;
+    border-left: 1px dashed var(--ink-2);
+  }
+
+  .irr-hurdle span {
+    position: absolute;
+    bottom: 100%;
+    left: 4px;
+    white-space: nowrap;
+    font-size: var(--step--2);
+    color: var(--ink-2);
+    line-height: 1;
+    padding-bottom: 2px;
+  }
+
+  .irr-dot {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px #fff;
+    transition: left 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .irr-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-2);
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+
+  /* Axis labels sit at -5, 0, 10, 20, 25 on a -5..25 scale. */
+  .irr-axis {
+    position: relative;
+    height: 1.2em;
+  }
+  .irr-axis span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  .irr-axis span:nth-child(1) {
+    left: 0;
+    transform: none;
+  }
+  .irr-axis span:nth-child(2) {
+    left: 16.67%;
+  }
+  .irr-axis span:nth-child(3) {
+    left: 50%;
+  }
+  .irr-axis span:nth-child(4) {
+    left: 83.33%;
+  }
+  .irr-axis span:nth-child(5) {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+
+  .verdict-line {
+    margin-top: var(--space-3);
+    font-size: var(--step--1);
+    font-weight: 500;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--accent);
+  }
+
+  .verdict-line[data-ok='no'] {
+    border-left-color: #9a3b2e;
+  }
+
+  .bars {
+    margin-top: var(--space-6);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .bar-line {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--step--1);
+  }
+
+  .bar-label {
+    color: var(--ink-2);
+  }
+
+  .bar-track {
+    display: flex;
+    height: 1.1rem;
+  }
+
+  .seg-bar {
+    display: block;
+    height: 100%;
+    transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .paid {
+    background: var(--series-neutral);
+  }
+
+  .earned {
+    background: var(--series-2);
+  }
+
+  .ending {
+    background: var(--series-1);
+  }
+
+  .bar-val {
+    min-width: 5.5rem;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+
+  .legend b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .k {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.4em;
+    vertical-align: -0.05em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .irr-dot,
+    .seg-bar {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .seg-bar,
+    .irr-dot,
+    .k {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

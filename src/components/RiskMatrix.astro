@@ -16,7 +16,10 @@ interface Risk {
 interface Props {
   /** Defaults to the risks registered by the case-study page. */
   risks?: Risk[];
+  title?: string;
 }
+
+const { title = 'Risk assessment: likelihood and impact' } = Astro.props;
 
 const risks = Astro.props.risks ?? Astro.locals.risks ?? [];
 if (!risks.length) throw new Error('<RiskMatrix> has no risks to display.');
@@ -28,7 +31,7 @@ const ordered = [...risks].sort((a, b) => b.likelihood * b.impact - a.likelihood
 ---
 
 <figure class="figure risk">
-  <p class="figure-title">Figure 4. Risk assessment: likelihood and impact</p>
+  <p class="figure-title">{title}</p>
   <div class="layout">
     <div class="matrix" aria-hidden="true">
       <span class="axis-y">Impact</span>
@@ -76,8 +79,8 @@ const ordered = [...risks].sort((a, b) => b.likelihood * b.impact - a.likelihood
                   <span class="t">{r.title}</span>
                   <span class="s">{r.summary}</span>
                 </th>
-                <td>{label(r.likelihood)}</td>
-                <td>{label(r.impact)}</td>
+                <td class="rating" data-label="Likelihood">{label(r.likelihood)}</td>
+                <td class="rating" data-label="Impact">{label(r.impact)}</td>
               </tr>
             ))
           }
@@ -93,6 +96,37 @@ const ordered = [...risks].sort((a, b) => b.likelihood * b.impact - a.likelihood
 </figure>
 
 <style>
+  @media (max-width: 36rem) {
+    table thead {
+      display: none;
+    }
+    table tr {
+      display: grid;
+      grid-template-columns: 2.25rem 1fr;
+      column-gap: var(--space-2);
+      padding-block: var(--space-3);
+      border-bottom: 1px solid var(--rule);
+    }
+    table td,
+    table th {
+      border: 0;
+      padding: 0;
+    }
+    .ref {
+      grid-row: span 3;
+    }
+    .rating {
+      grid-column: 2;
+      margin-top: var(--space-1);
+      font-size: var(--step--2);
+      color: var(--ink-2);
+    }
+    .rating::before {
+      content: attr(data-label) ': ';
+      color: var(--ink-3);
+    }
+  }
+
   .layout {
     display: grid;
     gap: var(--space-6);

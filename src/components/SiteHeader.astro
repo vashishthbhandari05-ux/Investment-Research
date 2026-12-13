@@ -1,50 +1,98 @@
 ---
-import { SITE } from '../site.config';
+import { SITE, TABS } from '../site.config';
 import { isActive, url } from '../lib/url';
 
-const nav = [
-  { href: '/research/', label: 'Research' },
-  { href: '/methodology/', label: 'Methodology' },
-  { href: '/sources/', label: 'Sources' },
-  { href: '/about/', label: 'About' },
-];
 const current = Astro.url.pathname;
 ---
 
 <header class="site-header">
-  <div class="wrap bar">
+  <div class="wrap top">
     <a class="wordmark" href={url('/')} aria-label={`${SITE.title} — home`}>
       <span class="wordmark-main">Institutional Investment</span>
       <span class="wordmark-sub">Research</span>
     </a>
-    <nav aria-label="Primary">
-      <ul>
-        {
-          nav.map((item) => (
-            <li>
-              <a href={url(item.href)} aria-current={isActive(current, item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
   </div>
+  <nav class="tabs-bar" aria-label="Investments">
+    <div class="wrap">
+      <ul class="tabs" data-tabs>
+        {
+          TABS.map((tab, i) => {
+            const active = isActive(current, `/${tab.slug}/`);
+            return (
+              <li>
+                <a href={url(`/${tab.slug}/`)} aria-current={active ? 'page' : undefined} data-tab>
+                  <span class="tab-n num">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="tab-name">{tab.investor}</span>
+                  <span class="tab-target">{tab.target}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+        <li class="indicator" aria-hidden="true" data-indicator />
+      </ul>
+    </div>
+  </nav>
 </header>
+
+<script>
+  // Sliding underline: rests under the current tab and follows the pointer.
+  function init() {
+    const list = document.querySelector<HTMLElement>('[data-tabs]');
+    const bar = document.querySelector<HTMLElement>('[data-indicator]');
+    if (!list || !bar) return;
+    const tabs = [...list.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+    const active = tabs.find((t) => t.getAttribute('aria-current') === 'page');
+
+    const moveTo = (el: HTMLElement | undefined) => {
+      if (!el) {
+        bar.style.opacity = '0';
+        return;
+      }
+      bar.style.opacity = '1';
+      const pad = parseFloat(getComputedStyle(el).paddingRight) || 0;
+      bar.style.width = `${el.offsetWidth - pad}px`;
+      bar.style.transform = `translateX(${el.offsetLeft}px)`;
+    };
+
+    // Place without animating on first paint, then enable transitions.
+    moveTo(active);
+    requestAnimationFrame(() => bar.classList.add('ready'));
+
+    tabs.forEach((t) => {
+      t.addEventListener('mouseenter', () => moveTo(t));
+      t.addEventListener('focus', () => moveTo(t));
+    });
+    list.addEventListener('mouseleave', () => moveTo(active));
+    list.addEventListener('focusout', (e) => {
+      if (!list.contains(e.relatedTarget as Node)) moveTo(active);
+    });
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const setHeight = () =>
+      header && document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    setHeight();
+    window.addEventListener('resize', () => {
+      moveTo(active);
+      setHeight();
+    });
+
+    // Keep the current tab visible on narrow screens.
+    active?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  init();
+</script>
 
 <style>
   .site-header {
+    background: var(--paper);
     border-bottom: 1px solid var(--rule);
+    position: sticky;
+    top: 0;
+    z-index: 20;
   }
 
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-6);
-    padding-block: var(--space-5);
+  .top {
+    padding-block: var(--space-4) var(--space-2);
   }
 
   .wordmark {
@@ -58,7 +106,7 @@ const current = Astro.url.pathname;
 
   .wordmark-main {
     font-family: var(--font-serif);
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 600;
     letter-spacing: -0.005em;
   }
@@ -72,32 +120,125 @@ const current = Astro.url.pathname;
     color: var(--accent);
   }
 
-  nav ul {
+  .tabs-bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabs {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-5);
+    gap: 0;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  nav a {
+  .tabs li {
+    flex: 0 0 auto;
+  }
+
+  @media (min-width: 64rem) {
+    .tabs li {
+      flex: 1 1 0;
+    }
+  }
+
+  .tabs a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.55em;
+    align-items: baseline;
+    padding: var(--space-3) var(--space-5) var(--space-3) 0;
     font-family: var(--font-sans);
-    font-size: var(--step--1);
-    font-weight: 500;
-    color: var(--ink-2);
     text-decoration: none;
-    padding-block: var(--space-1);
-    border-bottom: 1px solid transparent;
+    color: var(--ink-3);
+    white-space: nowrap;
+    transition: color 0.2s ease;
   }
 
-  nav a:hover {
-    color: var(--ink);
-    border-bottom-color: var(--rule-strong);
+  .tab-n {
+    font-size: var(--step--2);
+    font-weight: 500;
+    color: var(--ink-3);
   }
 
-  nav a[aria-current='page'] {
+  .tab-name {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: color 0.2s ease;
+  }
+
+  .tab-target {
+    grid-column: 2;
+    font-size: var(--step--2);
+    color: var(--ink-3);
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .tab-target {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .tabs a:hover .tab-name,
+  .tabs a[aria-current='page'] .tab-name {
     color: var(--ink);
-    border-bottom-color: var(--accent);
+  }
+
+  .tabs a[aria-current='page'] .tab-n {
+    color: var(--accent);
+  }
+
+  /* Fallback underline without JavaScript. */
+  .tabs a[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  :global(html.js) .tabs a[aria-current='page'] {
+    box-shadow: none;
+  }
+
+  .indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .indicator:global(.ready) {
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .indicator:global(.ready),
+    .tabs a,
+    .tab-name {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .site-header {
+      position: static;
+    }
+    .tabs-bar {
+      display: none;
+    }
   }
 </style>

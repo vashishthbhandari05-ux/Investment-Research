@@ -16,17 +16,8 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const STUDIES = join(ROOT, 'src/content/case-studies');
 const INVESTORS = join(ROOT, 'src/content/investors');
 
-const REQUIRED_SECTIONS = [
-  'Business overview',
-  'Transaction overview',
-  'Investor rationale',
-  'Strategic rationale',
-  'Investment strategy',
-  'Opportunities',
-  'Key risks',
-  'Independent analysis',
-  'Limitations',
-];
+// Must match the headings in src/lib/framework.ts.
+const REQUIRED_SECTIONS = ['Snapshot', 'Competitive advantage', 'Viability', 'Expected returns', 'Risks', 'Verdict'];
 
 const TIER_1 = new Set(['Regulatory filing', 'Company release', 'Investor presentation', 'Official statement']);
 const MIN_TIER_1 = 3;
@@ -42,6 +33,8 @@ function citedIds(body) {
   const ids = [];
   // <Cite id="x" />
   for (const m of body.matchAll(/<Cite\s+id="([^"]+)"/g)) ids.push(m[1]);
+  // <Quote ... cite="x">
+  for (const m of body.matchAll(/<Quote\b[^>]*\scite="([^"]+)"/g)) ids.push(m[1]);
   // <Cite id={["x", "y"]} />  and  cite: ['x', 'y'] / cite: 'x' inside component props
   for (const m of body.matchAll(/(?:<Cite\s+id=\{|cite:\s*)(\[[^\]]*\]|'[^']*'|"[^"]*")/g)) {
     for (const q of m[1].matchAll(/['"]([^'"]+)['"]/g)) ids.push(q[1]);

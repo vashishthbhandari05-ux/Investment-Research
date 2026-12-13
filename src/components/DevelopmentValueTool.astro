@@ -1,0 +1,246 @@
+---
+/**
+ * "Develop to own" arithmetic for data centres: build capacity at a cost per
+ * megawatt, earn an EBITDA yield on that cost once leased, and value the
+ * result at a multiple of EBITDA. Value created = value − cost.
+ */
+interface Props {
+  title: string;
+  mw: number;
+  cost: number;
+  yieldOnCost: number;
+  multiple: number;
+  note?: string;
+}
+
+const { title, mw, cost, yieldOnCost, multiple, note } = Astro.props;
+
+function calc(m: number, c: number, y: number, x: number) {
+  const capital = (m * c) / 1000; // US$bn
+  const ebitda = capital * (y / 100);
+  const value = ebitda * x;
+  return { capital, ebitda, value, created: value - capital, ratio: value / capital };
+}
+
+const r = calc(mw, cost, yieldOnCost, multiple);
+const bn = (v: number) => `${v < 0 ? '−' : ''}US$${Math.abs(v).toFixed(1)}bn`;
+const max = Math.max(r.capital, r.value);
+const w = (v: number) => `${(Math.max(v, 0) / max) * 100}%`;
+---
+
+<figure class="tool dev" data-dev={JSON.stringify({})}>
+  <div class="tool-head">
+    <p class="tool-kicker">Build-out value tool</p>
+    <p class="tool-title">{title}</p>
+  </div>
+  <p class="tool-intro">
+    Much of a data-centre owner’s return comes from building new capacity and leasing it, not from the
+    buildings it bought. Set how much is built, what it costs, what it earns once leased and how the market
+    values those earnings.
+  </p>
+
+  <div class="grid">
+    <div class="controls">
+      <div class="slider">
+        <div class="slider-top">
+          <label for="dev-mw">New capacity built</label>
+          <output data-out="mw">{mw.toLocaleString('en-GB')} MW</output>
+        </div>
+        <input id="dev-mw" type="range" data-in="mw" min="100" max="2000" step="50" value={mw} />
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="dev-cost">Build cost per megawatt</label>
+          <output data-out="cost">US${cost}m</output>
+        </div>
+        <input id="dev-cost" type="range" data-in="cost" min="6" max="22" step="0.5" value={cost} />
+        <span class="slider-hint">Regional estimates range from about US$8m to US$19m per MW</span>
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="dev-yield">Annual EBITDA ÷ build cost</label>
+          <output data-out="yield">{yieldOnCost}%</output>
+        </div>
+        <input id="dev-yield" type="range" data-in="yield" min="5" max="15" step="0.5" value={yieldOnCost} />
+        <span class="slider-hint">Assumption: actual lease economics are confidential</span>
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="dev-mult">Value ÷ EBITDA</label>
+          <output data-out="mult">{multiple}×</output>
+        </div>
+        <input id="dev-mult" type="range" data-in="mult" min="10" max="28" step="1" value={multiple} />
+        <span class="slider-hint">Blackstone paid about 21× for AirTrunk</span>
+      </div>
+    </div>
+
+    <div class="results" aria-live="polite">
+      <div class="stats">
+        <div class="stat">
+          <p class="stat-v" data-r="ebitda">{bn(r.ebitda)}</p>
+          <p class="stat-l">Annual EBITDA once leased</p>
+        </div>
+        <div class="stat">
+          <p class="stat-v" data-r="created">{bn(r.created)}</p>
+          <p class="stat-l">Value created (value − cost)</p>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="row">
+          <span class="row-l">Cost to build</span>
+          <span class="track"><span class="fill cost" data-r="costBar" style={`width:${w(r.capital)}`}></span></span>
+          <span class="row-v num" data-r="capital">{bn(r.capital)}</span>
+        </div>
+        <div class="row">
+          <span class="row-l">Value once built and leased</span>
+          <span class="track"><span class="fill val" data-r="valBar" style={`width:${w(r.value)}`}></span></span>
+          <span class="row-v num" data-r="value">{bn(r.value)}</span>
+        </div>
+      </div>
+      <p class:list={['hint', { below: r.created < 0 }]} data-r="hint">
+        Every US$1 spent becomes about US${r.ratio.toFixed(2)} of value.
+      </p>
+    </div>
+  </div>
+  {note && <figcaption class="tool-note" set:html={note} />}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dev]').forEach((root) => {
+    const val = (k: string) => Number(root.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!.value);
+    const el = (sel: string) => root.querySelector<HTMLElement>(sel)!;
+    const bn = (v: number) => `${v < 0 ? '−' : ''}US$${Math.abs(v).toFixed(1)}bn`;
+
+    const update = () => {
+      const mw = val('mw');
+      const cost = val('cost');
+      const y = val('yield');
+      const x = val('mult');
+      const capital = (mw * cost) / 1000;
+      const ebitda = capital * (y / 100);
+      const value = ebitda * x;
+      const created = value - capital;
+      const max = Math.max(capital, value);
+      el('[data-out="mw"]').textContent = `${mw.toLocaleString('en-GB')} MW`;
+      el('[data-out="cost"]').textContent = `US$${cost}m`;
+      el('[data-out="yield"]').textContent = `${y}%`;
+      el('[data-out="mult"]').textContent = `${x}×`;
+      el('[data-r="ebitda"]').textContent = bn(ebitda);
+      el('[data-r="created"]').textContent = bn(created);
+      el('[data-r="capital"]').textContent = bn(capital);
+      el('[data-r="value"]').textContent = bn(value);
+      el('[data-r="costBar"]').style.width = `${(capital / max) * 100}%`;
+      el('[data-r="valBar"]').style.width = `${(value / max) * 100}%`;
+      const hint = el('[data-r="hint"]');
+      hint.textContent =
+        created >= 0
+          ? `Every US$1 spent becomes about US$${(value / capital).toFixed(2)} of value.`
+          : `Building destroys value: every US$1 spent is worth only US$${(value / capital).toFixed(2)}.`;
+      hint.classList.toggle('below', created < 0);
+    };
+    root.querySelectorAll('input').forEach((i) => i.addEventListener('input', update));
+  });
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 44rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-7);
+    }
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .bars {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'l v'
+      't t';
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+  }
+
+  .row-l {
+    grid-area: l;
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+
+  .row-v {
+    grid-area: v;
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .track {
+    grid-area: t;
+    display: block;
+    height: 1.1rem;
+    background: var(--paper-2);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cost {
+    background: var(--series-neutral);
+  }
+
+  .val {
+    background: var(--series-1);
+  }
+
+  .hint {
+    margin-top: var(--space-5);
+    font-size: var(--step--1);
+    font-weight: 600;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--accent);
+  }
+
+  .hint.below {
+    border-left-color: var(--ink-3);
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .fill {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

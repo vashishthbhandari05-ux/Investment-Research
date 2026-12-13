@@ -1,0 +1,171 @@
+---
+/**
+ * Rates each source of competitive advantage on a 0–5 scale and shows the
+ * average. Scores are the author's judgement; the notes give the reasoning.
+ */
+interface Factor {
+  name: string;
+  score: number;
+  note: string;
+}
+
+interface Props {
+  title: string;
+  factors: Factor[];
+  caption?: string;
+  /** Noun for the band label, e.g. 'moat' (default) or 'protection'. */
+  noun?: string;
+}
+
+const { title, factors, caption, noun = 'moat' } = Astro.props;
+const avg = factors.reduce((s, f) => s + f.score, 0) / factors.length;
+const band =
+  noun === 'moat'
+    ? avg >= 4 ? 'Wide moat' : avg >= 3 ? 'Moderate moat' : avg >= 2 ? 'Narrow moat' : 'No clear moat'
+    : `${avg >= 4 ? 'Strong' : avg >= 3 ? 'Moderate' : avg >= 2 ? 'Limited' : 'Weak'} ${noun}`;
+---
+
+<figure class="figure moat" data-reveal>
+  <div class="moat-head">
+    <p class="figure-title">{title}</p>
+    <p class="overall sans">
+      <span class="overall-v num" data-countup>{avg.toFixed(1)}</span><span class="overall-of">/ 5</span>
+      <span class="overall-band">{band}</span>
+    </p>
+  </div>
+  <ol class="factors">
+    {
+      factors.map((f) => (
+        <li>
+          <div class="f-top">
+            <span class="f-name">{f.name}</span>
+            <span class="f-score num">
+              {f.score}
+              <span class="visually-hidden"> out of 5</span>
+            </span>
+          </div>
+          <span class="meter" aria-hidden="true">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <span class:list={['pip', 'grow-x', { on: n <= f.score }]} />
+            ))}
+          </span>
+          <p class="f-note">{f.note}</p>
+        </li>
+      ))
+    }
+  </ol>
+  {caption && <figcaption set:html={caption} />}
+</figure>
+
+<style>
+  .moat {
+    font-family: var(--font-sans);
+    border-top: 1px solid var(--rule-strong);
+    padding-top: var(--space-4);
+  }
+
+  .moat-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .moat-head .figure-title {
+    margin: 0;
+  }
+
+  .overall {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3em;
+  }
+
+  .overall-v {
+    font-size: var(--step-3);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .overall-of {
+    font-size: var(--step--1);
+    color: var(--ink-3);
+  }
+
+  .overall-band {
+    margin-left: var(--space-3);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .factors {
+    list-style: none;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 44rem) {
+    .factors {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-7);
+    }
+  }
+
+  .factors > li {
+    margin: 0;
+  }
+
+  .f-top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--step--1);
+  }
+
+  .f-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .f-score {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .meter {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    margin-top: var(--space-2);
+  }
+
+  .pip {
+    height: 6px;
+    background: var(--paper-3);
+  }
+
+  .pip.on {
+    background: var(--series-1);
+  }
+
+  .f-note {
+    margin-top: var(--space-2);
+    font-size: var(--step--2);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+
+  @media print {
+    .pip {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>

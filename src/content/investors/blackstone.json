@@ -1,0 +1,14 @@
+{
+  "name": "Blackstone",
+  "legalName": "Blackstone Inc.",
+  "type": "publicly listed alternative asset manager",
+  "founded": "1985",
+  "headquarters": "New York",
+  "ticker": "NYSE: BX",
+  "aum": {
+    "value": "about US$1.37 trillion",
+    "asOf": "30 September 2026",
+    "sourceId": "bx-q3-2026"
+  },
+  "summary": "Blackstone is the world’s largest alternative asset manager, investing through private equity, real estate, infrastructure and credit funds. Since buying the U.S. operator QTS in 2021 it has built one of the world’s largest data-centre portfolios, and it describes digital infrastructure as one of its highest-conviction themes."
+}

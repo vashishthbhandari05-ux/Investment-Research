@@ -42,7 +42,7 @@ const { deal, target, strategy } = study;
           deal.completed ? (
             <time datetime={isoDate(deal.completed)}>{formatDate(deal.completed)}</time>
           ) : (
-            deal.status
+            (deal.completedNote ?? deal.status)
           )
         }
       </dd>

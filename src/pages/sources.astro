@@ -5,6 +5,7 @@ import { tierOf } from '../lib/mla';
 import { getStudies } from '../lib/studies';
 import { SOURCE_KINDS, SOURCE_TIERS } from '../lib/taxonomy';
 import { url } from '../lib/url';
+import { TABS } from '../site.config';
 
 const studies = await getStudies();
 const all = studies.flatMap((s) => s.data.sources);
@@ -72,7 +73,7 @@ const tierCounts = ([1, 2, 3] as const).map((t) => ({ t, n: all.filter((s) => ti
         <section class="study" aria-labelledby={`h-${s.id}`}>
           <p class="eyebrow">{s.investor.name} · {s.data.target.shortName}</p>
           <h2 id={`h-${s.id}`}>
-            <a href={url(`/research/${s.id}/`)}>{s.data.title}</a>
+            <a href={url(`/${TABS.find((t) => 'study' in t && t.study === s.id)?.slug ?? ''}/`)}>{s.data.title}</a>
           </h2>
           <WorksCited sources={s.data.sources} headingId={`wc-${s.id}`} heading="Works Cited" headingLevel={3} />
         </section>
