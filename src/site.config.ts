@@ -1,7 +1,4 @@
-/**
- * Site-wide settings. Personal details are placeholders until the author
- * supplies final information — search for "[" to find every placeholder.
- */
+/** Site-wide settings. */
 export const SITE = {
   title: 'Institutional Investment Research',
   tagline: 'Five major institutional investments, analysed',
@@ -11,15 +8,9 @@ export const SITE = {
 };
 
 export const AUTHOR = {
-  name: '[Your Name]',
-  school: '[School Name]',
+  name: 'Vashishth Bhandari',
   level: 'Grade 12',
-  intendedCourse: '[Intended Course]',
-  email: '[email@example.com]',
-  links: [
-    { label: 'LinkedIn', href: '[https://www.linkedin.com/in/your-profile]' },
-    { label: 'GitHub', href: 'https://github.com/vashishthbhandari05-ux' },
-  ],
+  email: 'Vashishthbhandari2009@gmail.com',
 };
 
 /**

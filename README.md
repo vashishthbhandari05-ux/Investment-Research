@@ -58,9 +58,8 @@ off automatically for visitors who prefer reduced motion).
 
 ## Personal details
 
-The author’s name, school, intended course, email and LinkedIn URL are placeholders in
-`src/site.config.ts` (search for `[`). They appear in the header byline, footer, About page and
-“Cite this case study” box.
+The author’s name, year and email are set in `AUTHOR` in `src/site.config.ts`. They appear in the
+header byline, footer, About page and “Cite this case study” box.
 
 ## Deployment
 
